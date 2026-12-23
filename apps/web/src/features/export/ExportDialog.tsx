@@ -8,6 +8,8 @@ import { CopyStatusMessage } from './CopyStatusMessage';
 import styles from './Export.module.css';
 import { downloadText, fileSlug, useClipboard } from './useClipboard';
 
+const PLUGIN_GUIDE = 'https://github.com/AlexxyQQ/figma-generator#use-it-in-figma';
+
 interface ExportDialogProps {
   designSystem: DesignSystem;
   onClose: () => void;
@@ -28,7 +30,13 @@ export function ExportDialog({ designSystem, onClose }: ExportDialogProps) {
         </h3>
         <ol className={styles.steps}>
           <li>Copy the design or download the file here.</li>
-          <li>Open the plugin in Figma. It isn't published yet.</li>
+          <li>
+            Open the plugin in Figma. It isn't in the Figma Community yet, so{' '}
+            <a href={PLUGIN_GUIDE} target="_blank" rel="noreferrer">
+              add it by hand first
+            </a>
+            .
+          </li>
           <li>Paste the text or choose the file in the plugin to build the design system.</li>
         </ol>
         <div className={styles.actions}>
