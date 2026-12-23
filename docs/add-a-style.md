@@ -3,7 +3,7 @@
 A style is a **preset**: plain data in a folder under `packages/presets/src`. You do not change the
 engine, the web app or the plugin. This guide adds a style called "Paper-style" by copying Minimal.
 
-You need the setup from the [README](../README.md#quick-start) (`pnpm install` done).
+You need the setup from the [README](../README.md#development) (`pnpm install` done).
 
 ## 1. Copy a preset folder
 

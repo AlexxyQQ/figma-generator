@@ -6,7 +6,9 @@
 
 **Pick a style, make it yours, and build it in Figma as a complete design system.**
 
-Free and open source. No account, no server.
+Free and open source. No account needed.
+
+**[Open the web app](https://alexxyqq.github.io/figma-generator/)**
 
 [Quick start](#quick-start) · [Use it in Figma](#use-it-in-figma) · [Styles](#styles) · [Contributing](#contributing)
 
@@ -20,7 +22,7 @@ plugin then builds the variables, styles, pages and components in your file.
 
 > [!NOTE]
 > **This is a beta.** The Figma plugin passes automated tests against a simulated Figma, but it has not
-> been run in real Figma yet, and it is not published. You load it from this repository.
+> been run in real Figma yet, and it is not in the Figma Community. You add it to Figma by hand.
 
 ## Features
 
@@ -35,20 +37,12 @@ plugin then builds the variables, styles, pages and components in your file.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 22.12 or newer and [pnpm](https://pnpm.io/installation) 12.
-
-```sh
-git clone https://github.com/AlexxyQQ/figma-generator.git
-cd figma-generator
-pnpm install
-pnpm dev
-```
-
-Open the address it prints, usually <http://localhost:5173>. Then:
+Open the [web app](https://alexxyqq.github.io/figma-generator/). There is nothing to install.
 
 1. Choose a style and a variant.
 2. Change it until it fits.
 3. Choose **Export**, then **Copy for Figma** or **Download file**.
+4. Build it with the plugin, as shown in [Use it in Figma](#use-it-in-figma).
 
 ![The gallery, where every style is shown with its four variants](docs/images/gallery.png)
 
@@ -66,14 +60,10 @@ Open the address it prints, usually <http://localhost:5173>. Then:
 
 You need the Figma desktop app, because plugins that are not published only load there.
 
-1. Build the plugin:
-
-   ```sh
-   pnpm --filter @dsg/figma-plugin build
-   ```
-
+1. Download [figma-plugin.zip](https://alexxyqq.github.io/figma-generator/figma-plugin.zip) and unzip
+   it. Keep the folder, because Figma reads the plugin from it.
 2. In a Figma design file, choose **Plugins → Development → Import plugin from manifest…** and select
-   `apps/figma-plugin/manifest.json`.
+   `manifest.json` in that folder.
 3. Run **Plugins → Development → Design System Generator**.
 4. Paste the text you copied, or choose the file you downloaded, then choose **Create design system**.
 
@@ -126,6 +116,17 @@ docs/             Guides
 
 ## Development
 
+You need [Node.js](https://nodejs.org) 22.12 or newer and [pnpm](https://pnpm.io/installation) 12.
+
+```sh
+git clone https://github.com/AlexxyQQ/figma-generator.git
+cd figma-generator
+pnpm install
+pnpm dev
+```
+
+Open the address it prints, usually <http://localhost:5173>.
+
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Starts the web app |
@@ -135,9 +136,16 @@ docs/             Guides
 | `pnpm lint` | Checks code style |
 | `pnpm format` | Fixes code style |
 
+To load your own build of the plugin, run `pnpm build` and choose `apps/figma-plugin/manifest.json` in
+Figma.
+
+GitHub Actions runs the same checks on every pull request. When a change reaches `main` and passes, it
+publishes the web app and the plugin download to GitHub Pages.
+
 ## Privacy
 
 - The web app runs entirely in your browser. Your last design is saved only there.
+- The hosted site is on GitHub Pages, so GitHub sees visits like any web host does.
 - Anyone with a share link can read the design in it.
 - Your browser loads preview fonts from Google Fonts, which is a third party.
 - The Figma plugin has no network access.

@@ -27,6 +27,7 @@ These are the packages that end up in the built web app or the built Figma plugi
 packages.
 
 The license text of each package is in its own folder in `node_modules` after `pnpm install`.
+The build also writes them all to `licenses.md`, which is published with the web app and the plugin.
 The Apache-2.0 license applies to `@material/material-color-utilities`. Its source is at
 <https://github.com/material-foundation/material-color-utilities>, which is the repository URL in
 its `package.json`. This project does not change its files.
