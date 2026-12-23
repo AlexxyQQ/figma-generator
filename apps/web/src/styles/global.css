@@ -1,0 +1,90 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: reduced motion must beat every component rule */
+/* The app's own interface. It only uses --ui- variables, so a user's design can never restyle it. */
+:root {
+  --ui-bg: #fafaf9;
+  --ui-surface: #ffffff;
+  --ui-sunken: #f2f2f0;
+  --ui-text: #171717;
+  --ui-muted: #5c5c58;
+  --ui-border: #e2e2de;
+  --ui-border-strong: #b9b9b3;
+  --ui-accent: #171717;
+  --ui-on-accent: #fafaf9;
+  --ui-focus: #2563eb;
+  --ui-danger: #b42318;
+  --ui-danger-bg: #fef3f2;
+  --ui-ok: #166534;
+  --ui-font: "Inter Variable", system-ui, sans-serif;
+  --ui-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ui-radius: 6px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ui-bg: #111110;
+    --ui-surface: #1a1a18;
+    --ui-sunken: #232321;
+    --ui-text: #f2f2ef;
+    --ui-muted: #a3a39d;
+    --ui-border: #2e2e2b;
+    --ui-border-strong: #55554f;
+    --ui-accent: #f2f2ef;
+    --ui-on-accent: #111110;
+    --ui-focus: #7aa7ff;
+    --ui-danger: #fda29b;
+    --ui-danger-bg: #3a1815;
+    --ui-ok: #86d9a0;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

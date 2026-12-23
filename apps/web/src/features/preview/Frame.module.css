@@ -1,0 +1,23 @@
+.frame {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--text-body-md-font);
+  font-weight: var(--text-body-md-weight);
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line-height);
+  letter-spacing: var(--text-body-md-letter-spacing);
+}
+
+.frame[data-mode="light"] {
+  color-scheme: light;
+}
+
+.frame[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+.frame * {
+  box-sizing: border-box;
+}

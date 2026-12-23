@@ -1,0 +1,43 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--ui-text);
+  background: transparent;
+}
+
+.solid {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.outline {
+  background: var(--ui-surface);
+  border-color: var(--ui-border-strong);
+}
+
+.quiet:hover:not(:disabled),
+.outline:hover:not(:disabled) {
+  background: var(--ui-sunken);
+}
+
+.solid:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button svg {
+  flex: none;
+}

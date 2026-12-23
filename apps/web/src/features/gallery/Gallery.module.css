@@ -1,0 +1,97 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.header {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+
+.name {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.description {
+  color: var(--ui-muted);
+}
+
+.disclaimer {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ui-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: var(--ui-border-strong);
+}
+
+.card:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.thumb {
+  height: 272px;
+  border-bottom: 1px solid var(--ui-border);
+  pointer-events: none;
+}
+
+.meta {
+  padding: 12px 16px 16px;
+}
+
+.variant {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.choose {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+/* Stretches the whole card into one click target without nesting buttons. */
+.choose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.choose:focus-visible {
+  outline: none;
+}
+
+.variantText {
+  margin-top: 2px;
+  color: var(--ui-muted);
+}

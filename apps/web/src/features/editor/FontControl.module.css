@@ -1,0 +1,33 @@
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--ui-danger);
+  border-width: 2px;
+}
+
+.error {
+  color: var(--ui-danger);
+  font-size: 12px;
+  line-height: 16px;
+}

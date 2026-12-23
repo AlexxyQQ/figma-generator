@@ -1,0 +1,108 @@
+.steps,
+.roles,
+.list,
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: var(--space-sm);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.swatch {
+  height: 40px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-md);
+}
+
+.role {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-sm);
+  align-items: center;
+}
+
+.roleSwatch {
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.typeRow {
+  display: grid;
+  grid-template-columns: minmax(96px, 140px) 1fr;
+  gap: var(--space-lg);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.typeRow > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scaleRow {
+  display: grid;
+  grid-template-columns: 48px auto 48px;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: start;
+}
+
+.spaceBar {
+  height: 16px;
+  min-width: 2px;
+  background: var(--color-primary);
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: flex-start;
+}
+
+.radiusBox,
+.shadowBox {
+  width: 72px;
+  height: 72px;
+  background: var(--color-primary-subtle);
+  border: 1px solid var(--color-border-strong);
+}
+
+.shadowBox {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
