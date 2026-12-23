@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System Generator</title>
+<!--STYLES-->
+</head>
+<body>
+<main>
+  <h1>Design System Generator</h1>
+  <p class="hint">Paste the export text from the web app, or choose the file you downloaded.</p>
+
+  <label for="payload">Export text</label>
+  <textarea id="payload" rows="6" spellcheck="false" aria-describedby="problem"></textarea>
+
+  <div class="row">
+    <input id="file" type="file" accept=".json,.txt,application/json,text/plain" class="visually-hidden">
+    <label for="file" class="button secondary" id="file-label">Choose file…</label>
+  </div>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section id="summary" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">Found</h2>
+    <dl>
+      <dt>Name</dt><dd id="summary-name"></dd>
+      <dt>Style</dt><dd id="summary-style"></dd>
+      <dt>Note</dt><dd id="summary-disclaimer"></dd>
+    </dl>
+  </section>
+
+  <button id="create" type="button" class="button primary" disabled>Create design system</button>
+
+  <div id="progress" hidden>
+    <progress aria-label="Creating the design system"></progress>
+    <p id="progress-text" role="status"></p>
+  </div>
+
+  <section id="result" aria-labelledby="result-title" tabindex="-1" hidden>
+    <h2 id="result-title">Result</h2>
+    <p id="result-text"></p>
+    <div id="notes-block" hidden>
+      <h3>Good to know</h3>
+      <ul id="notes"></ul>
+    </div>
+    <div id="warnings-block" hidden>
+      <h3>Warnings</h3>
+      <ul id="warnings"></ul>
+    </div>
+  </section>
+</main>
+<!--SCRIPT-->
+</body>
+</html>

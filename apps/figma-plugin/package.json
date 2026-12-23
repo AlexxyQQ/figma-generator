@@ -1,0 +1,22 @@
+{
+  "name": "@dsg/figma-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@dsg/core": "workspace:*",
+    "@dsg/exporters": "workspace:*"
+  },
+  "devDependencies": {
+    "@dsg/presets": "workspace:*",
+    "@figma/plugin-typings": "^1.143.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
