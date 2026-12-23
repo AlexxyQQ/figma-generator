@@ -1,6 +1,6 @@
-import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import styles from './ControlRow.module.css';
+import { ResetLink } from './ResetLink';
 
 interface ControlRowProps {
   title: string;
@@ -15,15 +15,7 @@ export function ControlRow({ title, changed, onReset, children }: ControlRowProp
       {changed && (
         <div className={styles.status}>
           <span className={styles.tag}>Edited</span>
-          <button
-            type="button"
-            className={styles.reset}
-            aria-label={`Reset ${title.toLowerCase()}`}
-            onClick={onReset}
-          >
-            <RotateCcw size={12} aria-hidden="true" />
-            Reset
-          </button>
+          <ResetLink label={`Reset ${title.toLowerCase()}`} onClick={onReset} />
         </div>
       )}
       {children}

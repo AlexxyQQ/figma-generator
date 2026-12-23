@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./code": "./src/code/index.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -12,11 +13,13 @@
   },
   "dependencies": {
     "@dsg/core": "workspace:*",
-    "zod": "^4.6.7"
+    "fflate": "^0.8.4",
+    "zod": "^4.6.7",
+    "@dsg/ui": "workspace:*"
   },
   "devDependencies": {
+    "@dsg/presets": "workspace:*",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
-    "@dsg/presets": "workspace:*"
+    "vitest": "^5.1.2"
   }
 }

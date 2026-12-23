@@ -1,19 +1,9 @@
-import {
-  BADGE_LOOKS,
-  type BadgeType,
-  BUTTON_LOOKS,
-  type ButtonStyle,
-  COMPONENT_TEXT,
-  type DesignSystem,
-} from '@dsg/core';
+import { BADGE_TYPES, BUTTON_STYLES, type DesignSystem } from '@dsg/core';
+import { Badge, Button, Card, CardBody, CardTitle, Checkbox, Input } from '@dsg/ui';
 import type { ReactNode } from 'react';
-import { PreviewBadge, PreviewButton, PreviewCard, PreviewCheckbox, PreviewInput } from './parts';
 import { Section } from './Section';
 import text from './text.module.css';
 import styles from './views.module.css';
-
-const BUTTON_KINDS = Object.keys(BUTTON_LOOKS) as ButtonStyle[];
-const BADGE_KINDS = Object.keys(BADGE_LOOKS) as BadgeType[];
 
 function State({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -25,97 +15,69 @@ function State({ name, children }: { name: string; children: ReactNode }) {
 }
 
 export function ComponentsView({ designSystem }: { designSystem: DesignSystem }) {
-  const { inputStyle } = designSystem.components;
   return (
     <div className={styles.view}>
       <Section title="Buttons">
-        {BUTTON_KINDS.map((kind) => (
+        {BUTTON_STYLES.map((kind) => (
           <div key={kind} className={styles.row}>
-            <State name={`${kind}`}>
-              <PreviewButton kind={kind}>Button</PreviewButton>
+            <State name={kind}>
+              <Button variant={kind}>Button</Button>
             </State>
             <State name="hover">
-              <PreviewButton kind={kind} forced="hover">
+              <Button variant={kind} data-state="hover">
                 Button
-              </PreviewButton>
+              </Button>
             </State>
             <State name="focus">
-              <PreviewButton kind={kind} forced="focus">
+              <Button variant={kind} data-state="focus">
                 Button
-              </PreviewButton>
+              </Button>
             </State>
             <State name="disabled">
-              <PreviewButton kind={kind} disabled>
+              <Button variant={kind} disabled>
                 Button
-              </PreviewButton>
+              </Button>
             </State>
           </div>
         ))}
       </Section>
-      <Section title={`Inputs (${inputStyle})`}>
+      <Section title={`Inputs (${designSystem.components.inputStyle})`}>
         <div className={styles.grid}>
-          <PreviewInput
-            inputStyle={inputStyle}
-            id="pv-in-default"
-            label="Default"
-            hint="Helper text"
-          />
-          <PreviewInput
-            inputStyle={inputStyle}
-            id="pv-in-focus"
-            label="Focused"
-            value="Typing"
-            forcedFocus
-          />
-          <PreviewInput
-            inputStyle={inputStyle}
-            id="pv-in-error"
-            label="Error"
-            value="name@"
-            error="Enter a full email"
-          />
-          <PreviewInput
-            inputStyle={inputStyle}
-            id="pv-in-disabled"
-            label="Disabled"
-            value="Locked"
-            disabled
-          />
+          <Input label="Default" hint="Helper text" placeholder="Type here" />
+          <Input label="Focused" defaultValue="Typing" data-state="focus" />
+          <Input label="Error" defaultValue="name@" error="Enter a full email" />
+          <Input label="Disabled" defaultValue="Locked" disabled />
         </div>
       </Section>
       <Section title="Checkboxes">
         <div className={styles.row}>
-          <PreviewCheckbox label="Unchecked" />
-          <PreviewCheckbox label="Checked" checked />
-          <PreviewCheckbox label="Mixed" indeterminate />
-          <PreviewCheckbox label="Disabled" disabled />
-          <PreviewCheckbox label="Disabled, checked" checked disabled />
+          <Checkbox label="Unchecked" />
+          <Checkbox label="Checked" defaultChecked />
+          <Checkbox label="Mixed" indeterminate />
+          <Checkbox label="Disabled" disabled />
+          <Checkbox label="Disabled, checked" defaultChecked disabled />
         </div>
       </Section>
       <Section title="Cards and badges">
         <div className={styles.grid}>
-          <PreviewCard>
+          <Card>
             <div className={styles.stack}>
-              <h4 className={text[COMPONENT_TEXT.cardTitle]} style={{ margin: 0 }}>
-                Card title
-              </h4>
-              <p className={text[COMPONENT_TEXT.cardBody]} style={{ margin: 0 }}>
-                A short description that shows body text on a raised surface.
-              </p>
+              <CardTitle as="h4">Card title</CardTitle>
+              <CardBody>A short description that shows body text on a raised surface.</CardBody>
               <div>
-                <PreviewButton>Action</PreviewButton>
+                <Button>Action</Button>
               </div>
             </div>
-          </PreviewCard>
-          <PreviewCard>
+          </Card>
+          <Card>
             <div className={styles.row}>
-              {BADGE_KINDS.map((kind) => (
-                <PreviewBadge key={kind} kind={kind}>
-                  {kind}
-                </PreviewBadge>
+              {BADGE_TYPES.map((tone) => (
+                <Badge key={tone} tone={tone}>
+                  {tone}
+                </Badge>
               ))}
             </div>
-          </PreviewCard>
+          </Card>
         </div>
       </Section>
     </div>

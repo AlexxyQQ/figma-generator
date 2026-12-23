@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignDocument } from '../schema';
+import { type DesignDocument, DOCUMENT_VERSION } from '../schema';
 import { cloneData } from '../testing/fixture-preset';
 import { decodeDocument, encodeDocument } from './index';
 
 const document: DesignDocument = {
-  schemaVersion: 1,
+  schemaVersion: DOCUMENT_VERSION,
   name: 'Café ☕ 設計 🎨',
   presetId: 'minimal',
   variantId: 'default',

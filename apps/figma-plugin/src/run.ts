@@ -4,6 +4,7 @@ import { buildCover } from './builders/cover';
 import { buildFoundations } from './builders/foundations';
 import { ensurePages } from './builders/pages';
 import { buildEffectStyles } from './builders/styles/effect-styles';
+import { buildGridStyles } from './builders/styles/grid-styles';
 import { buildTextStyles, resolveTextFonts } from './builders/styles/text-styles';
 import { buildVariables } from './builders/variables';
 import type { DesignContext } from './context';
@@ -28,11 +29,14 @@ export async function createDesignSystem(
   await fonts.loadAll();
 
   run.step('Creating variables');
-  const tokens = await buildVariables(designSystem, run);
+  const tokens = await buildVariables(designSystem, fontNames, run);
 
-  run.step('Creating text and shadow styles');
+  run.step('Creating text, grid and shadow styles');
+  const text = await buildTextStyles(designSystem, fontNames, tokens.type, run);
   const styles = {
-    text: await buildTextStyles(designSystem, fontNames, run),
+    text: text.roles,
+    scale: text.scale,
+    grid: await buildGridStyles(designSystem, tokens.grid, run),
     shadow: await buildEffectStyles(designSystem, run),
   };
 

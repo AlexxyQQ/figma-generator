@@ -1,37 +1,33 @@
 import type { ColorRef, DesignSystem, SemanticColors } from '../schema';
 import { THEME_MODES } from '../schema';
+import { neutralExtremes, stepsByLightness } from './neutral-extremes';
 import { CONTRAST_RULES, type ContrastRule } from './pairs';
-import { contrastRatio, relativeLuminance } from './ratio';
+import { contrastRatio } from './ratio';
 import { resolveColor } from './resolve-color';
 
 type Palettes = DesignSystem['palettes'];
 
-function stepNumber(ref: ColorRef): number {
-  return Number(ref.step);
+/** How far apart two shades of one palette are, counted in steps from light to dark. */
+function distance(palettes: Palettes, from: ColorRef, to: ColorRef): number {
+  const order = stepsByLightness(palettes, from.palette);
+  return Math.abs(order.indexOf(from.step) - order.indexOf(to.step));
 }
 
-function distance(from: ColorRef, to: ColorRef): number {
-  return Math.abs(stepNumber(from) - stepNumber(to));
-}
-
-function shadesOf(palettes: Palettes, palette: ColorRef['palette']): ColorRef[] {
-  return Object.keys(palettes[palette]).map((step) => ({ palette, step }));
-}
-
-function neutralExtremes(palettes: Palettes): ColorRef[] {
-  const byLuminance = shadesOf(palettes, 'neutral').sort(
-    (a, b) =>
-      relativeLuminance(resolveColor(palettes, a)) - relativeLuminance(resolveColor(palettes, b)),
-  );
-  return [byLuminance.at(0), byLuminance.at(-1)].filter((ref) => ref !== undefined);
+/** Every shade of the same palette, starting with `current` itself. */
+function nearestShades(palettes: Palettes, current: ColorRef): ColorRef[] {
+  const { palette } = current;
+  const order = stepsByLightness(palettes, palette);
+  const start = order.indexOf(current.step);
+  const distances = new Map(order.map((step, index) => [step, Math.abs(index - start)]));
+  return Object.keys(palettes[palette])
+    .sort((a, b) => (distances.get(a) ?? 0) - (distances.get(b) ?? 0))
+    .map((step) => ({ palette, step }));
 }
 
 /** Shades to try for a foreground: same palette, nearest first, then neutral white and black. */
 function foregroundCandidates(palettes: Palettes, current: ColorRef): ColorRef[] {
-  const sameShades = shadesOf(palettes, current.palette).sort(
-    (a, b) => distance(current, a) - distance(current, b),
-  );
-  return [...sameShades, ...neutralExtremes(palettes)];
+  const { lightest, darkest } = neutralExtremes(palettes);
+  return [...nearestShades(palettes, current), lightest, darkest];
 }
 
 function passesOn(
@@ -55,6 +51,7 @@ function fixForegrounds(palettes: Palettes, colors: SemanticColors): ContrastRul
   const stuck: ContrastRule[] = [];
   for (const rule of CONTRAST_RULES) {
     const backgrounds = backgroundRefs(colors, rule);
+    if (passesOn(palettes, colors[rule.foreground], backgrounds, rule.required)) continue;
     const found = foregroundCandidates(palettes, colors[rule.foreground]).find((candidate) =>
       passesOn(palettes, candidate, backgrounds, rule.required),
     );
@@ -70,9 +67,9 @@ function nearestPassingBackground(
   foreground: ColorRef,
   required: number,
 ): ColorRef | undefined {
-  return shadesOf(palettes, background.palette)
-    .sort((a, b) => distance(background, a) - distance(background, b))
-    .find((candidate) => passesOn(palettes, foreground, [candidate], required));
+  return nearestShades(palettes, background).find((candidate) =>
+    passesOn(palettes, foreground, [candidate], required),
+  );
 }
 
 interface BackgroundAdjustment {
@@ -94,7 +91,7 @@ function planAdjustment(
     const moved = nearestPassingBackground(palettes, background, foreground, rule.required);
     if (!moved) return undefined;
     backgrounds.push(moved);
-    cost += distance(background, moved);
+    cost += distance(palettes, background, moved);
   }
   return { foreground, backgrounds, cost };
 }

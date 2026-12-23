@@ -1,18 +1,16 @@
 import {
   type Changes,
-  type CornerOption,
-  type DensityOption,
   type DesignDocument,
+  DOCUMENT_VERSION,
   findVariant,
   type Preset,
   type PresetVariant,
-  type ShadowOption,
 } from '@dsg/core';
 import { findPreset } from '@dsg/presets';
 
 export function createDocument(preset: Preset, variant: PresetVariant): DesignDocument {
   return {
-    schemaVersion: 1,
+    schemaVersion: DOCUMENT_VERSION,
     name: variant.id === preset.variants[0].id ? preset.name : `${preset.name} ${variant.name}`,
     presetId: preset.id,
     variantId: variant.id,
@@ -27,35 +25,72 @@ export function canOpen(document: DesignDocument): boolean {
   return preset !== undefined && findVariant(preset, document.variantId) !== undefined;
 }
 
-export type ChangeKey = 'brand' | 'headingFont' | 'bodyFont' | 'corners' | 'density' | 'shadows';
+/** Every place in `Changes` a value can live, as a list of keys. Record keys accept any string. */
+type PathsOf<T> = T extends object
+  ? { [K in keyof T & string]-?: [K] | [K, ...PathsOf<NonNullable<T[K]>>] }[keyof T & string]
+  : never;
 
-export interface ChangeValues {
-  brand: string;
-  headingFont: string;
-  bodyFont: string;
-  corners: CornerOption;
-  density: DensityOption;
-  shadows: ShadowOption;
+export type ChangePath = PathsOf<Changes>;
+
+/** The type stored at a path. */
+export type ChangeValue<T, P extends readonly string[]> = P extends readonly [
+  infer Key,
+  ...infer Rest extends string[],
+]
+  ? Key extends keyof NonNullable<T>
+    ? ChangeValue<NonNullable<T>[Key], Rest>
+    : never
+  : T;
+
+export type SetChange = <const P extends ChangePath>(
+  path: P,
+  value: ChangeValue<Changes, P> | undefined,
+  mergeKey?: string,
+) => void;
+
+export function changeAt<const P extends ChangePath>(
+  changes: Changes,
+  path: P,
+): ChangeValue<Changes, P> | undefined {
+  let node: unknown = changes;
+  for (const key of path) {
+    if (!isRecord(node)) return undefined;
+    node = node[key];
+  }
+  return node as ChangeValue<Changes, P> | undefined;
 }
 
-/** Returns a new document with one setting changed, or removed when `value` is undefined. */
-export function withChange<K extends ChangeKey>(
+/** Returns a new document with the value at `path` set, or removed when `value` is undefined. */
+export function withChange<const P extends ChangePath>(
   document: DesignDocument,
-  key: K,
-  value: ChangeValues[K] | undefined,
+  path: P,
+  value: ChangeValue<Changes, P> | undefined,
 ): DesignDocument {
-  const changes: Changes = { ...document.changes };
-  if (key === 'brand') {
-    const { brand: _removed, ...otherColors } = changes.colors ?? {};
-    const colors = value === undefined ? otherColors : { ...otherColors, brand: value as string };
-    if (Object.keys(colors).length > 0) changes.colors = colors;
-    else delete changes.colors;
-  } else if (value === undefined) {
-    delete changes[key as Exclude<ChangeKey, 'brand'>];
-  } else {
-    Object.assign(changes, { [key]: value });
-  }
+  const changes = (setIn(document.changes, path, value) ?? {}) as Changes;
   return { ...document, changes };
+}
+
+/** Removes whole groups of settings, such as everything in one section. */
+export function withoutKeys(document: DesignDocument, keys: readonly (keyof Changes)[]) {
+  const changes: Changes = { ...document.changes };
+  for (const key of keys) delete changes[key];
+  return { ...document, changes };
+}
+
+/** Sets or removes one value and drops any object it leaves empty, so share links stay short. */
+function setIn(node: unknown, path: readonly string[], value: unknown): unknown {
+  const [key, ...rest] = path;
+  if (key === undefined) return value;
+  const current = isRecord(node) ? node : {};
+  const child = setIn(current[key], rest, value);
+  const next = { ...current };
+  if (child === undefined) delete next[key];
+  else next[key] = child;
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }
 
 export function withFixedContrast(document: DesignDocument, fixed: boolean): DesignDocument {
@@ -67,13 +102,4 @@ export function withFixedContrast(document: DesignDocument, fixed: boolean): Des
 
 export function withoutChanges(document: DesignDocument): DesignDocument {
   return { ...document, changes: {} };
-}
-
-export function currentValue<K extends ChangeKey>(
-  changes: Changes,
-  key: K,
-): ChangeValues[K] | undefined {
-  const value =
-    key === 'brand' ? changes.colors?.brand : changes[key as Exclude<ChangeKey, 'brand'>];
-  return value as ChangeValues[K] | undefined;
 }

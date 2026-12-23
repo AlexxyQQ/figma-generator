@@ -1,5 +1,6 @@
 import type { Hex } from '../schema';
-import { hexFromOklch, type LightnessChromaHue, oklchFromHex } from './oklch';
+import { type LightnessChromaHue, oklchFromHex } from './oklch';
+import { placeSeed, type Ramp, shadeOf } from './ramp';
 
 /** Target lightness per step. The same for every hue so a step has similar luminance everywhere. */
 const STEPS = [
@@ -20,47 +21,12 @@ const STEPS = [
 const WHITE: Hex = '#ffffff';
 const BLACK: Hex = '#000000';
 
-/** Chroma is full between these lightness values and fades toward white and black. */
-const FULL_CHROMA_ABOVE_LIGHTNESS = 0.35;
-const FULL_CHROMA_BELOW_LIGHTNESS = 0.85;
-
-function chromaFade(lightness: number): number {
-  const darkSide = lightness / FULL_CHROMA_ABOVE_LIGHTNESS;
-  const lightSide = (1 - lightness) / (1 - FULL_CHROMA_BELOW_LIGHTNESS);
-  return Math.min(1, darkSide, lightSide);
-}
-
-function nearestStepIndex(lightness: number): number {
-  let nearest = 0;
-  STEPS.forEach((candidate, index) => {
-    const best = STEPS[nearest]?.lightness ?? 0;
-    if (Math.abs(candidate.lightness - lightness) < Math.abs(best - lightness)) nearest = index;
-  });
-  return nearest;
-}
-
-function buildRamp(seed: LightnessChromaHue): Array<[string, Hex]> {
+function buildRamp(seed: LightnessChromaHue): Ramp {
   const shades = STEPS.map(({ step, lightness }): [string, Hex] => [
     step,
-    hexFromOklch({ lightness, chroma: seed.chroma * chromaFade(lightness), hue: seed.hue }),
+    shadeOf(seed, lightness),
   ]);
   return [['0', WHITE], ...shades, ['1000', BLACK]];
-}
-
-function lightnessOf(shade: [string, Hex] | undefined): number {
-  if (!shade) throw new Error('The ramp is missing a step');
-  return oklchFromHex(shade[1]).lightness;
-}
-
-/** Put the exact seed in the ramp only if it keeps the lightness strictly decreasing. */
-function placeSeed(ramp: Array<[string, Hex]>, seed: Hex): void {
-  // The ramp starts with white, so every step is one further along than in STEPS.
-  const position = nearestStepIndex(oklchFromHex(seed).lightness) + 1;
-  const { lightness } = oklchFromHex(seed);
-  const fits =
-    lightness < lightnessOf(ramp[position - 1]) && lightness > lightnessOf(ramp[position + 1]);
-  const current = ramp[position];
-  if (fits && current) ramp[position] = [current[0], seed];
 }
 
 export function createOklchPalette(seed: Hex): Record<string, Hex> {

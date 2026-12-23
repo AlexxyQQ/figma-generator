@@ -61,3 +61,14 @@ export function ensureVariable(
   run.report.created += 1;
   return variable;
 }
+
+/** The mode with this name, or a new one. Undefined when the plan allows no more modes (Figma throws then). */
+export function ensureMode(collection: VariableCollection, name: string): string | undefined {
+  const existing = collection.modes.find((mode) => mode.name === name);
+  if (existing) return existing.modeId;
+  try {
+    return collection.addMode(name);
+  } catch {
+    return undefined;
+  }
+}

@@ -1,82 +1,76 @@
 import type { DesignSystem } from '@dsg/core';
-import { toCss, toFigmaPayload } from '@dsg/exporters';
-import { Clipboard, Download } from 'lucide-react';
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
-import { CopyStatusMessage } from './CopyStatusMessage';
+import { Notice } from '../../ui/Notice';
+import { Select } from '../../ui/Select';
+import { CodePanel } from './CodePanel';
 import styles from './Export.module.css';
-import { downloadText, fileSlug, useClipboard } from './useClipboard';
-
-const PLUGIN_GUIDE = 'https://github.com/AlexxyQQ/figma-generator#use-it-in-figma';
+import { FIGMA_TARGET, rememberedTarget, rememberTarget } from './exportChoice';
+import { FigmaPanel } from './FigmaPanel';
+import { TARGET_DESCRIPTIONS } from './targetInfo';
+import { useCodeExporters } from './useCodeExporters';
 
 interface ExportDialogProps {
   designSystem: DesignSystem;
   onClose: () => void;
 }
 
+/** A remembered code target waits for the exporters to load, and gives way to Figma if they cannot. */
+function shownTarget(status: string, available: string, remembered: string): string {
+  if (status === 'loading') return remembered;
+  return status === 'ready' ? available : FIGMA_TARGET;
+}
+
 export function ExportDialog({ designSystem, onClose }: ExportDialogProps) {
-  const figmaText = useMemo(() => toFigmaPayload(designSystem), [designSystem]);
-  const cssText = useMemo(() => toCss(designSystem), [designSystem]);
-  const figma = useClipboard();
-  const css = useClipboard();
-  const slug = fileSlug(designSystem.meta.name);
+  const { state, retry } = useCodeExporters();
+  const [targetId, setTargetId] = useState(rememberedTarget);
+  const registry = state.status === 'ready' ? state.code.EXPORT_TARGETS : [];
+  const target = registry.find((entry) => entry.id === targetId);
+
+  const choices = [
+    { value: FIGMA_TARGET, label: 'Figma' },
+    ...registry.map((entry) => ({ value: entry.id as string, label: entry.label })),
+  ];
+  const shownId = shownTarget(state.status, target ? targetId : FIGMA_TARGET, targetId);
+
+  function choose(id: string) {
+    setTargetId(id);
+    rememberTarget(id);
+  }
 
   return (
-    <Dialog title="Export" onClose={onClose}>
-      <section className={styles.section} aria-labelledby="export-figma">
-        <h3 id="export-figma" className={styles.heading}>
-          Figma
-        </h3>
-        <ol className={styles.steps}>
-          <li>Copy the design or download the file here.</li>
-          <li>
-            Open the plugin in Figma. It isn't in the Figma Community yet, so{' '}
-            <a href={PLUGIN_GUIDE} target="_blank" rel="noreferrer">
-              add it by hand first
-            </a>
-            .
-          </li>
-          <li>Paste the text or choose the file in the plugin to build the design system.</li>
-        </ol>
-        <div className={styles.actions}>
-          <Button
-            variant="solid"
-            icon={<Clipboard size={14} aria-hidden="true" />}
-            onClick={() => figma.copy(figmaText)}
-          >
-            Copy for Figma
+    <Dialog title="Export" onClose={onClose} width="min(960px, calc(100vw - 32px))">
+      <div className={styles.picker}>
+        <Select
+          label="Export to"
+          options={
+            choices.some((choice) => choice.value === shownId)
+              ? choices
+              : [...choices, { value: shownId, label: 'Loading…' }]
+          }
+          value={shownId}
+          onChange={choose}
+        />
+        <p className={styles.help}>{TARGET_DESCRIPTIONS[shownId]}</p>
+      </div>
+      {shownId === FIGMA_TARGET && <FigmaPanel designSystem={designSystem} />}
+      {shownId !== FIGMA_TARGET && state.status === 'loading' && (
+        <p className={styles.help} role="status">
+          Loading…
+        </p>
+      )}
+      {state.status === 'failed' && (
+        <Notice tone="error">
+          Code exports could not load. Check your connection and try again.{' '}
+          <Button variant="quiet" onClick={retry}>
+            Try again
           </Button>
-          <Button
-            icon={<Download size={14} aria-hidden="true" />}
-            onClick={() => downloadText(`${slug}.figma.json`, figmaText, 'application/json')}
-          >
-            Download file
-          </Button>
-        </div>
-        <CopyStatusMessage status={figma.status} text={figmaText} />
-      </section>
-      <section className={styles.section} aria-labelledby="export-css">
-        <h3 id="export-css" className={styles.heading}>
-          CSS
-        </h3>
-        <p className={styles.help}>Custom properties for light and dark mode.</p>
-        <div className={styles.actions}>
-          <Button
-            icon={<Clipboard size={14} aria-hidden="true" />}
-            onClick={() => css.copy(cssText)}
-          >
-            Copy CSS
-          </Button>
-          <Button
-            icon={<Download size={14} aria-hidden="true" />}
-            onClick={() => downloadText(`${slug}.css`, cssText, 'text/css')}
-          >
-            Download CSS
-          </Button>
-        </div>
-        <CopyStatusMessage status={css.status} text={cssText} />
-      </section>
+        </Notice>
+      )}
+      {shownId !== FIGMA_TARGET && target && state.status === 'ready' && (
+        <CodePanel key={target.id} target={target} code={state.code} designSystem={designSystem} />
+      )}
     </Dialog>
   );
 }

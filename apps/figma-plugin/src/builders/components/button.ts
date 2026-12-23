@@ -1,4 +1,4 @@
-import { BUTTON_LOOKS, type ButtonState, type ButtonStyle } from '@dsg/core/component-looks';
+import type { ButtonState, ButtonStyle } from '@dsg/core/component-looks';
 import type { DesignContext } from '../../context';
 import { setBorder, setFill } from '../../nodes/bind';
 import { ensureText } from '../../nodes/ensure';
@@ -36,7 +36,7 @@ async function applyButton(
   props: VariantProps,
 ): Promise<void> {
   const style = pick(STYLES, props.Style, 'button style');
-  const look = BUTTON_LOOKS[style][pick(STATES, props.State, 'button state')];
+  const look = ctx.designSystem.looks.button[style][pick(STATES, props.State, 'button state')];
   const { buttonHeight, buttonRadius, buttonText } = ctx.designSystem.components;
   applyControlFrame(variant, ctx, {
     height: { pixels: buttonHeight, variable: ctx.tokens.buttonHeight },

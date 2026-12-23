@@ -1,13 +1,17 @@
 import { resolveSeed } from '../color';
+import { defaultLooks } from '../component-looks';
 import { fixContrast } from '../contrast';
-import type { DesignDocument, DesignSystem, Preset } from '../schema';
+import type { Changes, DesignDocument, DesignSystem, Preset } from '../schema';
 import { applyExactBrandColor } from './brand-color';
 import { resolveChanges } from './changes';
 import { assertSemanticColorsExist } from './check-semantic';
-import { applyCornersToComponents, applyCornersToRadius } from './corners';
-import { applyDensityToComponents, applyDensityToSpacing } from './density';
-import { buildPalettes } from './palettes';
+import { applyCornersToComponents, buildRadius } from './corners';
+import { applyDensityToComponents } from './density';
+import { applyLayoutChanges } from './layout';
+import { mergeLooks } from './looks';
+import { buildPalettes, isRecolored } from './palettes';
 import { applyShadows } from './shadows';
+import { buildSpacing } from './spacing';
 import { buildTypography } from './typography';
 
 /**
@@ -18,11 +22,9 @@ export function generate(preset: Preset, document: DesignDocument): DesignSystem
   const changes = resolveChanges(preset, document);
   const palettes = buildPalettes(preset, changes);
   assertSemanticColorsExist(palettes, preset.semantic);
-  // Material tones never aim to contain the exact color, so only OKLCH styles follow it.
-  const semantic =
-    preset.colorMethod === 'oklch'
-      ? applyExactBrandColor(palettes, preset.semantic, resolveSeed(preset, changes, 'brand'))
-      : preset.semantic;
+  const semantic = followsExactBrand(preset, changes)
+    ? applyExactBrandColor(palettes, preset.semantic, resolveSeed(preset, changes, 'brand'))
+    : preset.semantic;
 
   const designSystem: DesignSystem = {
     meta: {
@@ -33,16 +35,29 @@ export function generate(preset: Preset, document: DesignDocument): DesignSystem
     },
     palettes,
     semantic: changes.fixContrast ? fixContrast(palettes, semantic) : semantic,
-    spacing: applyDensityToSpacing(preset.spacing, changes.density),
-    radius: applyCornersToRadius(preset.radius, changes.corners),
+    spacing: buildSpacing(preset.spacing, changes),
+    radius: buildRadius(preset.radius, changes),
+    layout: applyLayoutChanges(preset.layout, changes.layout),
     shadows: applyShadows(preset.shadows, changes.shadows),
     typography: buildTypography(preset, changes),
+    motion: preset.motion,
+    border: preset.border,
+    looks: mergeLooks(defaultLooks(preset.components.inputStyle), preset.looks),
     components: applyDensityToComponents(
       applyCornersToComponents(preset.components, changes.corners),
       changes.density,
     ),
   };
   return copyPlainData(designSystem);
+}
+
+/**
+ * OKLCH palettes and recolored fixed palettes hold the exact brand color. Material tones never aim
+ * to, and an untouched fixed palette is the style's own.
+ */
+function followsExactBrand(preset: Preset, changes: Changes): boolean {
+  if (preset.colorMethod === 'oklch') return true;
+  return preset.colorMethod === 'fixed' && isRecolored(preset, changes, 'brand');
 }
 
 /** The result must not share objects with the preset, or changing one would change the other. */

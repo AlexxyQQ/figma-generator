@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { defaultLooks } from '../component-looks';
 import { generate } from '../generate';
 import type { Hex } from '../schema';
 import { THEME_MODES } from '../schema';
 import { cloneData, documentWith, fixturePreset, toMaterialTones } from '../testing/fixture-preset';
 import { checkContrast } from './check';
+import { CONTRAST_RULES } from './pairs';
 import { contrastRatio } from './ratio';
 
 describe('contrastRatio', () => {
@@ -40,7 +42,7 @@ describe('checkContrast', () => {
 
   it('requires 4.5 for text and 3 for borders and focus rings', () => {
     for (const result of results) {
-      const nonText = result.foreground === 'borderStrong' || result.foreground === 'focusRing';
+      const nonText = ['borderStrong', 'focusRing', 'danger'].includes(result.foreground);
       expect(result.required).toBe(nonText ? 3 : 4.5);
       expect(result.passes).toBe(result.ratio >= result.required);
     }
@@ -65,6 +67,43 @@ const BRAND_COLORS: Hex[] = [
   '#556b2f',
   '#fdf5e6',
 ];
+
+describe('contrast rules', () => {
+  const covered = (foreground: string, background: string) =>
+    CONTRAST_RULES.some(
+      (rule) =>
+        rule.foreground === foreground && (rule.backgrounds as string[]).includes(background),
+    );
+  const pages = ['background', 'surface', 'surfaceRaised', 'surfaceSunken'];
+
+  it.each(['outlined', 'filled', 'underlined'] as const)(
+    'cover every text and strong border the default looks use, with %s inputs',
+    (inputStyle) => {
+      const looks = defaultLooks(inputStyle);
+      // WCAG does not ask disabled controls to be readable.
+      const active = <T>(states: Record<string, T>) =>
+        Object.entries(states)
+          .filter(([state]) => state !== 'disabled')
+          .map(([, look]) => look);
+      const all = [
+        ...Object.values(looks.button).flatMap(active),
+        ...active(looks.input),
+        ...Object.values(looks.checkbox).flatMap(active),
+        ...Object.values(looks.badge),
+      ];
+      for (const { fill, text, border } of all) {
+        const backgrounds = fill ? [fill] : pages;
+        for (const background of backgrounds) {
+          const isCheckMarkOfEmptyBox = text === 'onPrimary' && background === 'surface';
+          if (isCheckMarkOfEmptyBox) continue;
+          expect(covered(text, background), `${text} on ${background}`).toBe(true);
+        }
+        const strong = border === 'borderStrong' || border === 'danger' || border === 'focusRing';
+        if (strong) expect(covered(border, 'surface'), `${border} border`).toBe(true);
+      }
+    },
+  );
+});
 
 describe('fixContrast', () => {
   it.each(BRAND_COLORS)('makes every pair pass in both modes for brand %s', (brand) => {

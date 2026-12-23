@@ -150,7 +150,10 @@ describe.each(Object.entries(SEEDS))('material tone palette from %s seed %s', (_
 });
 
 describe('both methods are deterministic', () => {
-  it.each<ColorMethod>(['oklch', 'materialTones'])('%s gives the same palette twice', (method) => {
-    expect(createPalette('#ffc800', method)).toEqual(createPalette('#ffc800', method));
-  });
+  it.each<Exclude<ColorMethod, 'fixed'>>(['oklch', 'materialTones'])(
+    '%s gives the same palette twice',
+    (method) => {
+      expect(createPalette('#ffc800', method)).toEqual(createPalette('#ffc800', method));
+    },
+  );
 });

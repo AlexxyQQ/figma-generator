@@ -38,6 +38,7 @@ export const SEMANTIC_NAMES: Record<SemanticRole, string> = {
   onWarningSubtle: 'warning/on-subtle',
   success: 'success/default',
   onSuccess: 'success/on',
+  successText: 'success/text',
   successSubtle: 'success/subtle',
   onSuccessSubtle: 'success/on-subtle',
   info: 'info/default',
@@ -61,8 +62,27 @@ export const INPUT_HEIGHT = {
 };
 export const BORDER_WIDTH = { name: 'border/width', syntax: 'var(--component-border-width)' };
 
-/** Figma groups text styles by slashes, so these names become folders in the styles panel. */
-export const TEXT_STYLE_LABELS: Record<string, string> = {
+/** Figma does not accept ".", "{" or "}" in variable names. Names can come from share links. */
+export function cleanName(name: string): string {
+  return name.replace(/[.{}]/g, ' ').replace(/\s+/g, ' ').trim() || 'Untitled';
+}
+
+/**
+ * Figma groups styles by slashes, so the group becomes a folder in the styles panel.
+ * "Heading" and "Heading large" make "Heading/Large": the group is not repeated.
+ */
+export function textStyleLabel(group: string, label: string): string {
+  const folder = cleanName(group);
+  const name = cleanName(label);
+  const rest = name.toLowerCase().startsWith(`${folder.toLowerCase()} `)
+    ? name.slice(folder.length + 1)
+    : name;
+  if (rest.toLowerCase() === folder.toLowerCase()) return folder;
+  return `${folder}/${rest.charAt(0).toUpperCase()}${rest.slice(1)}`;
+}
+
+/** What the first version of the plugin called each role's text style, to tell a renamed one apart. */
+export const FIRST_VERSION_TEXT_NAMES: Record<string, string> = {
   display: 'Display',
   headingLg: 'Heading/Large',
   headingMd: 'Heading/Medium',

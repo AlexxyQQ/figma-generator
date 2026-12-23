@@ -1,3 +1,4 @@
+export type { CssOptions, FontUnit } from './css-format';
 export { toCss } from './css-stylesheet';
 export { toCssVariables } from './css-variables';
 export {

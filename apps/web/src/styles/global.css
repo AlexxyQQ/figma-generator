@@ -1,5 +1,9 @@
 /* biome-ignore-all lint/complexity/noImportantStyles: reduced motion must beat every component rule */
-/* The app's own interface. It only uses --ui- variables, so a user's design can never restyle it. */
+/*
+ * The app's own interface. It only uses --ui- variables. These are the neutral values. In the
+ * editor, features/site-theme replaces them with the design's colors, radius and fonts (only text
+ * colors that pass the contrast rules), so nothing else can restyle the app. Gallery and neutral stay as below.
+ */
 :root {
   --ui-bg: #fafaf9;
   --ui-surface: #ffffff;

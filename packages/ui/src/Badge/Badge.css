@@ -1,0 +1,43 @@
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--badge-radius);
+  background: var(--ds-badge-fill);
+  color: var(--ds-badge-text);
+  font-family: var(--badge-font);
+  font-weight: var(--badge-font-weight);
+  font-size: var(--badge-font-size);
+  line-height: var(--badge-line-height);
+  letter-spacing: var(--badge-letter-spacing);
+}
+
+.ds-badge--neutral {
+  --ds-badge-fill: var(--badge-neutral-fill);
+  --ds-badge-text: var(--badge-neutral-text);
+}
+
+.ds-badge--brand {
+  --ds-badge-fill: var(--badge-brand-fill);
+  --ds-badge-text: var(--badge-brand-text);
+}
+
+.ds-badge--success {
+  --ds-badge-fill: var(--badge-success-fill);
+  --ds-badge-text: var(--badge-success-text);
+}
+
+.ds-badge--warning {
+  --ds-badge-fill: var(--badge-warning-fill);
+  --ds-badge-text: var(--badge-warning-text);
+}
+
+.ds-badge--danger {
+  --ds-badge-fill: var(--badge-danger-fill);
+  --ds-badge-text: var(--badge-danger-text);
+}
+
+.ds-badge--info {
+  --ds-badge-fill: var(--badge-info-fill);
+  --ds-badge-text: var(--badge-info-text);
+}

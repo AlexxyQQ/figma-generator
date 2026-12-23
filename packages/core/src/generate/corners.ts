@@ -1,34 +1,38 @@
-import type { Changes, ComponentTokens, DesignSystem } from '../schema';
+import type { Changes, ComponentTokens, Radius } from '../schema';
+import { ownOverride } from './changes';
 
-type Radius = DesignSystem['radius'];
+const RADIUS_SCALE = { square: 0, small: 0.5, medium: 1, large: 1.5, pill: 1 } as const;
 
-const RADIUS_SCALE = { small: 0.5, medium: 1, large: 1.5 } as const;
-
-/** Radii that stay as they are however the corners are scaled: none is 0 and full is a pill. */
-function scaleRadius(radius: Radius, scale: number): Radius {
+export function buildRadius(radius: Radius, changes: Changes): Radius {
+  const { corners } = changes;
+  const scale = corners === undefined ? 1 : RADIUS_SCALE[corners];
   return {
-    none: radius.none,
-    sm: Math.round(radius.sm * scale),
-    md: Math.round(radius.md * scale),
-    lg: Math.round(radius.lg * scale),
-    full: radius.full,
+    ...radius,
+    steps: radius.steps.map((step) => {
+      // A full radius means "as round as possible", so only square corners change it.
+      const keeps = scale === 1 || (step.id === radius.roles.full && corners !== 'square');
+      const value = keeps ? step.value : Math.round(step.value * scale);
+      return { ...step, value: ownOverride(changes.radius?.overrides, step.id) ?? value };
+    }),
   };
 }
 
-export function applyCornersToRadius(radius: Radius, corners: Changes['corners']): Radius {
-  if (corners === undefined || corners === 'pill') return radius;
-  if (corners === 'square') return { none: 0, sm: 0, md: 0, lg: 0, full: 0 };
-  return scaleRadius(radius, RADIUS_SCALE[corners]);
-}
+const RADIUS_TOKENS = ['buttonRadius', 'inputRadius', 'cardRadius'] as const;
 
 /**
  * Pill rounds buttons and badges only. The radius scale is untouched, so cards and inputs keep
- * their shape.
+ * their shape. In a style with square components, rounded corners have nothing to scale, so those
+ * components move to the medium radius first.
  */
 export function applyCornersToComponents(
   components: ComponentTokens,
   corners: Changes['corners'],
 ): ComponentTokens {
-  if (corners !== 'pill') return components;
-  return { ...components, buttonRadius: 'full', badgeRadius: 'full' };
+  if (corners === undefined || corners === 'square') return components;
+  if (corners === 'pill') return { ...components, buttonRadius: 'full', badgeRadius: 'full' };
+  const rounded = { ...components };
+  for (const token of RADIUS_TOKENS) {
+    if (rounded[token] === 'none') rounded[token] = 'md';
+  }
+  return rounded;
 }

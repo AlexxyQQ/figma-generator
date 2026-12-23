@@ -1,4 +1,5 @@
 .mini {
+  pointer-events: none;
   display: grid;
   place-items: center;
   height: 100%;
@@ -12,11 +13,6 @@
   gap: var(--space-sm);
   width: 100%;
   max-width: 220px;
-  padding: var(--component-card-padding);
-  border: var(--component-card-border-width) solid var(--color-border);
-  border-radius: var(--component-card-radius);
-  background: var(--color-surface-raised);
-  box-shadow: var(--component-card-shadow);
 }
 
 .muted {
@@ -26,22 +22,6 @@
 .input {
   display: flex;
   align-items: center;
-  height: var(--component-input-height);
-  padding: 0 var(--component-control-padding-x);
-  border: var(--component-border-width) solid var(--pv-border);
-  border-radius: var(--component-input-radius);
-  background: var(--pv-fill);
-}
-
-:global([data-input-style="filled"]) .input,
-:global([data-input-style="underlined"]) .input {
-  border-top-color: transparent;
-  border-right-color: transparent;
-  border-left-color: transparent;
-}
-
-:global([data-input-style="underlined"]) .input {
-  border-radius: 0;
 }
 
 .actions {
@@ -50,26 +30,10 @@
   gap: var(--space-sm);
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  height: var(--component-button-height);
-  padding: 0 var(--component-control-padding-x);
-  border-radius: var(--component-button-radius);
-  background: var(--pv-fill);
-  color: var(--pv-text);
-}
-
-.badge {
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: var(--component-badge-radius);
-  background: var(--pv-fill);
-  color: var(--pv-text);
-}
-
 .check {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
-  border-radius: var(--component-checkbox-radius);
+  border-radius: var(--checkbox-radius);
   background: var(--color-primary);
 }

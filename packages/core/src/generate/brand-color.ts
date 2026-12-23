@@ -1,5 +1,12 @@
 import { looksAlike } from '../color';
-import { contrastRatio, NON_TEXT_RATIO, resolveColor, TEXT_RATIO } from '../contrast';
+import {
+  contrastRatio,
+  NON_TEXT_RATIO,
+  neutralExtremes,
+  resolveColor,
+  stepsByLightness,
+  TEXT_RATIO,
+} from '../contrast';
 import type { ColorRef, DesignSystem, Hex, SemanticColors, ThemeMode } from '../schema';
 
 type Palettes = DesignSystem['palettes'];
@@ -11,7 +18,7 @@ function brandStep(palettes: Palettes, brand: Hex): string | undefined {
 
 /** The steps next to `step`. Hover is darker in light mode and lighter in dark mode when it can be. */
 function hoverSteps(palettes: Palettes, step: string, mode: ThemeMode): string[] {
-  const steps = Object.keys(palettes.brand).sort((a, b) => Number(a) - Number(b));
+  const steps = stepsByLightness(palettes, 'brand');
   const index = steps.indexOf(step);
   const neighbors = [steps[index + 1], steps[index - 1]];
   if (mode === 'dark') neighbors.reverse();
@@ -31,11 +38,8 @@ function choosePrimaryColors(
   primary: ColorRef,
   mode: ThemeMode,
 ): PrimaryColors | undefined {
-  const textColors: ColorRef[] = [
-    colors.onPrimary,
-    { palette: 'neutral', step: '0' },
-    { palette: 'neutral', step: '1000' },
-  ];
+  const { lightest, darkest } = neutralExtremes(palettes);
+  const textColors: ColorRef[] = [colors.onPrimary, lightest, darkest];
   const options = hoverSteps(palettes, primary.step, mode).flatMap((step) => {
     const primaryHover: ColorRef = { palette: 'brand', step };
     return textColors.map((onPrimary) => {

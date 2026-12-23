@@ -1,20 +1,30 @@
-import { type DesignDocument, type DesignSystem, generate } from '@dsg/core';
+import {
+  type DesignDocument,
+  type DesignSystem,
+  DOCUMENT_VERSION,
+  generate,
+  type Preset,
+} from '@dsg/core';
 import { PRESETS } from '@dsg/presets';
 import { PLUGIN_DATA_KEY } from '../keys';
 import type { RunReport } from '../report';
 import { createDesignSystem } from '../run';
 import { type FakeFigma, type FakeFigmaOptions, installFakeFigma } from './fake-figma';
 import type { FakeNode } from './fake-node';
+import type { FakeVariable } from './fake-variables';
 
 const preset = PRESETS[0] as (typeof PRESETS)[number];
 
-export function makeDesignSystem(changes: DesignDocument['changes'] = {}): DesignSystem {
-  return generate(preset, {
-    schemaVersion: 1,
+export function makeDesignSystem(
+  changes: DesignDocument['changes'] = {},
+  style: Preset = preset,
+): DesignSystem {
+  return generate(style, {
+    schemaVersion: DOCUMENT_VERSION,
     name: 'Test system',
-    presetId: preset.id,
-    variantId: 'default',
-    presetVersion: preset.version,
+    presetId: style.id,
+    variantId: style.variants[0].id,
+    presetVersion: style.version,
     changes,
   });
 }
@@ -53,3 +63,18 @@ export function snapshotCounts(fake: FakeFigma) {
     styles: fake.styles.filter((s) => !s.removed).length,
   };
 }
+
+/** The value of a variable in one mode (the first by default), following an alias to a plain value. */
+export function resolvedValue(fake: FakeFigma, variable: FakeVariable, modeName?: string): unknown {
+  const mode = modeName
+    ? variable.collection.modes.find((candidate) => candidate.name === modeName)
+    : variable.collection.modes[0];
+  if (!mode) throw new Error(`"${variable.name}" has no mode "${modeName}"`);
+  const value = variable.valuesByMode[mode.modeId];
+  const aliasId = (value as { type?: string; id?: string } | undefined)?.id;
+  const target = fake.variableList.find((candidate) => candidate.id === aliasId);
+  return target ? resolvedValue(fake, target, target.collection.modes[0]?.name) : value;
+}
+
+export const variableByKey = (fake: FakeFigma, key: string): FakeVariable =>
+  byKey(fake.variableList, key);

@@ -1,0 +1,29 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--color-danger) 35%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--color-danger) 35%, transparent);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 8px;
+  border-bottom-right-radius: 4px;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font:
+    600 12px / 20px system-ui,
+    sans-serif;
+}

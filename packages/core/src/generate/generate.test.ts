@@ -3,6 +3,7 @@ import { resolveColor } from '../contrast';
 import type { Preset } from '../schema';
 import { designSystemSchema } from '../schema';
 import { cloneData, documentWith, fixturePreset } from '../testing/fixture-preset';
+import { radiusFor, radiusRoles, spacingFor, typeStyleFor } from '../tokens';
 import { generate } from './index';
 
 const plain = documentWith({});
@@ -39,9 +40,9 @@ describe('generate', () => {
 
   it('does not share objects with the preset', () => {
     const result = generate(fixturePreset, plain);
-    result.spacing.md = 999;
+    for (const step of result.spacing.steps) step.value = 999;
     result.components.buttonHeight = 1;
-    expect(fixturePreset.spacing.md).toBe(12);
+    expect(fixturePreset.spacing.steps.map((step) => step.value)).not.toContain(999);
     expect(fixturePreset.components.buttonHeight).toBe(40);
   });
 
@@ -81,26 +82,26 @@ describe('colors', () => {
 
 describe('fonts', () => {
   it('applies heading and body fonts to the matching styles', () => {
-    const { typography } = generate(
+    const designSystem = generate(
       fixturePreset,
       documentWith({ headingFont: 'Lora', bodyFont: 'Roboto' }),
     );
-    expect(typography.display.fontFamily).toBe('Lora');
-    expect(typography.headingSm.fontFamily).toBe('Lora');
-    expect(typography.bodyMd.fontFamily).toBe('Roboto');
-    expect(typography.label.fontFamily).toBe('Roboto');
+    expect(typeStyleFor(designSystem, 'display').value.fontFamily).toBe('Lora');
+    expect(typeStyleFor(designSystem, 'headingSm').value.fontFamily).toBe('Lora');
+    expect(typeStyleFor(designSystem, 'bodyMd').value.fontFamily).toBe('Roboto');
+    expect(typeStyleFor(designSystem, 'label').value.fontFamily).toBe('Roboto');
   });
 });
 
 describe('corners', () => {
   it('square makes every radius 0, including full', () => {
     const { radius } = generate(fixturePreset, documentWith({ corners: 'square' }));
-    expect(Object.values(radius)).toEqual([0, 0, 0, 0, 0]);
+    expect(radius.steps.map((step) => step.value)).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('small, medium and large scale the radii in order, keeping none and full', () => {
-    const radii = (['small', 'medium', 'large'] as const).map(
-      (corners) => generate(fixturePreset, documentWith({ corners })).radius,
+    const radii = (['small', 'medium', 'large'] as const).map((corners) =>
+      Object.fromEntries(radiusRoles(generate(fixturePreset, documentWith({ corners })))),
     );
     expect(radii.map((radius) => radius.md)).toEqual([4, 8, 12]);
     for (const radius of radii) {
@@ -121,6 +122,22 @@ describe('corners', () => {
   });
 });
 
+describe('corners on a style with square components', () => {
+  const square: Preset = {
+    ...fixturePreset,
+    components: { ...fixturePreset.components, buttonRadius: 'none', cardRadius: 'none' },
+  };
+  const buttonRadius = (corners?: 'square' | 'small' | 'medium' | 'large') => {
+    const result = generate(square, documentWith(corners ? { corners } : {}));
+    return radiusFor(result, result.components.buttonRadius);
+  };
+
+  it('stays square until rounded corners are chosen, then grows with the choice', () => {
+    expect([buttonRadius(), buttonRadius('square')]).toEqual([0, 0]);
+    expect((['small', 'medium', 'large'] as const).map(buttonRadius)).toEqual([4, 8, 12]);
+  });
+});
+
 describe('density', () => {
   const heights = (['compact', 'default', 'comfortable'] as const).map((density) =>
     generate(fixturePreset, documentWith({ density })),
@@ -131,13 +148,13 @@ describe('density', () => {
     expect(compact?.components.buttonHeight).toBe(32);
     expect(standard?.components.buttonHeight).toBe(40);
     expect(comfortable?.components.buttonHeight).toBe(48);
-    expect(compact?.spacing.lg).toBe(12);
-    expect(comfortable?.spacing.lg).toBe(20);
+    expect(compact && spacingFor(compact, 'lg')).toBe(12);
+    expect(comfortable && spacingFor(comfortable, 'lg')).toBe(20);
   });
 
   it('only produces whole pixels and keeps spacing in order', () => {
     for (const { spacing } of heights) {
-      const values = Object.values(spacing);
+      const values = spacing.steps.map((step) => step.value);
       expect(values.every(Number.isInteger)).toBe(true);
       expect([...values].sort((a, b) => a - b)).toEqual(values);
     }
@@ -177,14 +194,14 @@ describe('variants', () => {
   it('starts from the variant', () => {
     const result = generate(preset, green);
     expect(Object.values(result.palettes.brand)).toContain('#16a34a');
-    expect(result.radius.md).toBe(0);
+    expect(radiusFor(result, 'md')).toBe(0);
   });
 
   it('puts the user changes on top, one color at a time', () => {
     const result = generate(preset, { ...green, changes: { colors: { brand: '#ffc800' } } });
     expect(Object.values(result.palettes.brand)).toContain('#ffc800');
     expect(Object.values(result.palettes.info)).toContain('#123456');
-    expect(result.radius.md).toBe(0);
+    expect(radiusFor(result, 'md')).toBe(0);
   });
 
   it('throws a clear error for an unknown variant', () => {

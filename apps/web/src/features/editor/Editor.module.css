@@ -81,3 +81,20 @@
     width: 100%;
   }
 }
+
+/* On a short screen, such as at 200% zoom, the pinned bars would leave no room to work in. */
+@media (max-height: 520px) {
+  .editor {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .body {
+    flex: none;
+  }
+
+  .controls,
+  .scroll {
+    overflow: visible;
+  }
+}

@@ -23,15 +23,3 @@
   border-radius: 4px;
   color: var(--ui-muted);
 }
-
-.reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ui-text);
-  text-decoration: underline;
-  cursor: pointer;
-}

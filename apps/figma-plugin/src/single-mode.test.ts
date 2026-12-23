@@ -64,13 +64,20 @@ describe('a plan that allows one mode per collection', () => {
     expect(snapshotCounts(fake)).toEqual(before);
   });
 
-  it('leaves exactly four collections, with no empty Semantic one behind', async () => {
+  it('leaves exactly these collections, with no empty Semantic one behind', async () => {
     const fake = setup({ modeLimit: 1 });
     await runPlugin();
     const names = fake.collections
       .filter((c) => !c.removed)
       .map((c) => c.name)
       .sort();
-    expect(names).toEqual(['Layout', 'Primitives', 'Semantic Dark', 'Semantic Light']);
+    expect(names).toEqual([
+      'Grid',
+      'Layout',
+      'Primitives',
+      'Semantic Dark',
+      'Semantic Light',
+      'Typography',
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import { type DesignDocument, designDocumentSchema } from '../schema';
+import { type DesignDocument, designDocumentSchema, migrateDocument } from '../schema';
 import { fromBase64Url, toBase64Url } from './base64url';
 
 const PERCENT_ESCAPE = /%([0-9A-F]{2})/g;
@@ -25,7 +25,7 @@ export function decodeDocument(text: string): DesignDocument | null {
   try {
     const bytes = fromBase64Url(text);
     if (!bytes) return null;
-    const result = designDocumentSchema.safeParse(JSON.parse(utf8Text(bytes)));
+    const result = designDocumentSchema.safeParse(migrateDocument(JSON.parse(utf8Text(bytes))));
     return result.success ? result.data : null;
   } catch {
     return null;

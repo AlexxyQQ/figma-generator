@@ -1,4 +1,4 @@
-import { type DesignDocument, decodeDocument, encodeDocument } from '@dsg/core';
+import { type DesignDocument, DOCUMENT_VERSION, decodeDocument, encodeDocument } from '@dsg/core';
 import { parseFigmaPayload } from '@dsg/exporters';
 import { PRESETS } from '@dsg/presets';
 import { act, render, screen, within } from '@testing-library/react';
@@ -98,6 +98,7 @@ describe('history and reset', () => {
 
   it('undoes with the keyboard from a select, but leaves text fields to the browser', async () => {
     const user = await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Shape' }));
     const corners = screen.getByLabelText<HTMLSelectElement>('Corners');
     await user.selectOptions(corners, 'pill');
     screen.getByRole('textbox', { name: 'Design name' }).focus();
@@ -115,6 +116,7 @@ describe('history and reset', () => {
     await user.click(screen.getByRole('button', { name: 'Reset brand color' }));
     expect(previewVariable('--color-primary')).toBe(before);
 
+    await user.click(screen.getByRole('button', { name: 'Shape' }));
     await user.selectOptions(screen.getByLabelText('Corners'), 'pill');
     await user.click(screen.getByRole('button', { name: 'Reset all' }));
     expect((screen.getByLabelText('Corners') as HTMLSelectElement).value).toBe('style');
@@ -188,7 +190,7 @@ describe('share links', () => {
 
   it('explains a link to an unknown style', () => {
     const document: DesignDocument = {
-      schemaVersion: 1,
+      schemaVersion: DOCUMENT_VERSION,
       name: 'Old',
       presetId: 'does-not-exist',
       variantId: 'default',

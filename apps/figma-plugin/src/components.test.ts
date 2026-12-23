@@ -1,3 +1,5 @@
+import { defaultLooks } from '@dsg/core/component-looks';
+import { typeRoles } from '@dsg/core/tokens';
 import { describe, expect, it } from 'vitest';
 import type { FakeNode } from './testing/fake-node';
 import { byKey, makeDesignSystem, nodesOfType, runPlugin, setup } from './testing/scenario';
@@ -6,7 +8,8 @@ const designSystem = makeDesignSystem();
 
 async function build(overrides: Partial<typeof designSystem.components> = {}) {
   const fake = setup();
-  await runPlugin({ ...designSystem, components: { ...designSystem.components, ...overrides } });
+  const components = { ...designSystem.components, ...overrides };
+  await runPlugin({ ...designSystem, components, looks: defaultLooks(components.inputStyle) });
   const component = (name: string) => byKey(nodesOfType(fake, 'COMPONENT'), `component:${name}`);
   return { fake, component };
 }
@@ -230,7 +233,7 @@ describe('styles', () => {
 
   it('creates one text style per typography entry', async () => {
     const { fake } = await build();
-    for (const [name, spec] of Object.entries(designSystem.typography)) {
+    for (const [name, { value: spec }] of typeRoles(designSystem)) {
       const style = byKey(fake.styles, `text-style:${name}`);
       expect(style.fontSize).toBe(spec.fontSize);
       expect(style.lineHeight).toEqual({ unit: 'PIXELS', value: spec.lineHeight });

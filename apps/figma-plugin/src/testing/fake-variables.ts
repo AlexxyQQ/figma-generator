@@ -48,8 +48,28 @@ export class FakeVariableCollection extends PluginDataStore {
   }
 }
 
+/** Which scopes Figma accepts for each type of variable. */
+const SCOPES_BY_TYPE: Record<string, string[]> = {
+  COLOR: ['ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR', 'EFFECT_COLOR'],
+  FLOAT: [
+    'CORNER_RADIUS',
+    'WIDTH_HEIGHT',
+    'GAP',
+    'OPACITY',
+    'STROKE_FLOAT',
+    'EFFECT_FLOAT',
+    'FONT_WEIGHT',
+    'FONT_SIZE',
+    'LINE_HEIGHT',
+    'LETTER_SPACING',
+    'PARAGRAPH_SPACING',
+    'PARAGRAPH_INDENT',
+  ],
+  STRING: ['TEXT_CONTENT', 'FONT_FAMILY', 'FONT_STYLE'],
+};
+
 export class FakeVariable extends PluginDataStore {
-  scopes: string[] = ['ALL_SCOPES'];
+  private scopeList: string[] = ['ALL_SCOPES'];
   codeSyntax: Record<string, string> = {};
   valuesByMode: Record<string, unknown> = {};
   removed = false;
@@ -61,6 +81,19 @@ export class FakeVariable extends PluginDataStore {
     private readonly find: (id: string) => FakeVariable | undefined,
   ) {
     super();
+  }
+
+  get scopes(): string[] {
+    return this.scopeList;
+  }
+  set scopes(value: string[]) {
+    const allowed = SCOPES_BY_TYPE[this.resolvedType] ?? [];
+    const wrong = value.find((scope) => scope !== 'ALL_SCOPES' && !allowed.includes(scope));
+    if (wrong) throw new Error(`The scope ${wrong} does not fit a ${this.resolvedType} variable`);
+    if (value.includes('ALL_SCOPES') && value.length > 1) {
+      throw new Error('ALL_SCOPES cannot be combined with other scopes');
+    }
+    this.scopeList = value;
   }
 
   get variableCollectionId(): string {
@@ -81,6 +114,9 @@ export class FakeVariable extends PluginDataStore {
     }
     if (!isAlias(value) && this.resolvedType === 'FLOAT' && typeof value !== 'number') {
       throw new Error('A FLOAT variable needs a number');
+    }
+    if (!isAlias(value) && this.resolvedType === 'STRING' && typeof value !== 'string') {
+      throw new Error('A STRING variable needs text');
     }
     if (!isAlias(value) && this.resolvedType === 'COLOR' && !isColor(value)) {
       throw new Error('A COLOR variable needs {r, g, b}');

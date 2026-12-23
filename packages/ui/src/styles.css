@@ -1,0 +1,9 @@
+/*
+ * All component styles. They read the generated design tokens (`--color-*`, `--space-*`,
+ * `--text-*`, `--shadow-*`) and the component variables from `componentVariables()`.
+ */
+@import "./Badge/Badge.css";
+@import "./Button/Button.css";
+@import "./Card/Card.css";
+@import "./Checkbox/Checkbox.css";
+@import "./Input/Input.css";

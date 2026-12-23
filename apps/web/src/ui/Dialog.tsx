@@ -5,11 +5,13 @@ import styles from './Dialog.module.css';
 interface DialogProps {
   title: string;
   onClose: () => void;
+  /** CSS width, for dialogs that need more room than the default. */
+  width?: string;
   children: ReactNode;
 }
 
 /** A native modal dialog, which traps focus, closes on Escape and restores focus for us. */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, width, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -34,6 +36,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
     <dialog
       ref={ref}
       className={styles.dialog}
+      style={width ? { width } : undefined}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {

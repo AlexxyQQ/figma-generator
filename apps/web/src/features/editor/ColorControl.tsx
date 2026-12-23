@@ -1,15 +1,16 @@
 import { hexSchema } from '@dsg/core';
 import { useEffect, useId, useState } from 'react';
-import styles from './BrandColorControl.module.css';
+import styles from './ColorControl.module.css';
 
-interface BrandColorControlProps {
+interface ColorControlProps {
+  label: string;
   value: string;
   onChange: (hex: string) => void;
 }
 
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 
-export function BrandColorControl({ value, onChange }: BrandColorControlProps) {
+export function ColorControl({ label, value, onChange }: ColorControlProps) {
   const id = useId();
   const [draft, setDraft] = useState(value);
   const error = draftError(draft);
@@ -26,13 +27,13 @@ export function BrandColorControl({ value, onChange }: BrandColorControlProps) {
   return (
     <div className={styles.control}>
       <label htmlFor={id} className={styles.label}>
-        Brand color
+        {label}
       </label>
       <div className={styles.inputs}>
         <input
           type="color"
           className={styles.picker}
-          aria-label="Brand color picker"
+          aria-label={`${label} picker`}
           value={HEX_PATTERN.test(draft) ? draft.toLowerCase() : value}
           onChange={(event) => update(event.target.value)}
         />

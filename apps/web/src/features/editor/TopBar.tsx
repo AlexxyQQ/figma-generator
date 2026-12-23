@@ -1,12 +1,21 @@
 import { ArrowLeft, Download, Redo2, Share2, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '../../ui/Button';
+import { Segmented } from '../../ui/Segmented';
+import type { SiteThemeChoice } from '../site-theme/siteThemeChoice';
 import styles from './TopBar.module.css';
+
+const SITE_THEMES = [
+  { value: 'match', label: 'Match my design' },
+  { value: 'neutral', label: 'Neutral' },
+] as const;
 
 interface TopBarProps {
   name: string;
   canUndo: boolean;
   canRedo: boolean;
+  siteTheme: SiteThemeChoice;
+  onSiteTheme: (choice: SiteThemeChoice) => void;
   onBack: () => void;
   onRename: (name: string) => void;
   onUndo: () => void;
@@ -16,7 +25,8 @@ interface TopBarProps {
 }
 
 export function TopBar(props: TopBarProps) {
-  const { name, canUndo, canRedo, onBack, onRename, onUndo, onRedo, onShare, onExport } = props;
+  const { name, canUndo, canRedo, siteTheme, onSiteTheme } = props;
+  const { onBack, onRename, onUndo, onRedo, onShare, onExport } = props;
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
 
@@ -36,6 +46,15 @@ export function TopBar(props: TopBarProps) {
         }}
         onBlur={() => setDraft(name)}
       />
+      <div className={styles.theme}>
+        <Segmented
+          legend="Editor look"
+          hideLegend
+          options={SITE_THEMES}
+          value={siteTheme}
+          onChange={onSiteTheme}
+        />
+      </div>
       <div className={styles.actions}>
         <Button variant="quiet" aria-label="Undo" disabled={!canUndo} onClick={onUndo}>
           <Undo2 size={16} aria-hidden="true" />

@@ -1,0 +1,28 @@
+.ds-card {
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-surface-raised);
+  box-shadow: var(--card-shadow);
+}
+
+.ds-card__title,
+.ds-card__body {
+  margin: 0;
+}
+
+.ds-card__title {
+  font-family: var(--card-title-font);
+  font-weight: var(--card-title-font-weight);
+  font-size: var(--card-title-font-size);
+  line-height: var(--card-title-line-height);
+  letter-spacing: var(--card-title-letter-spacing);
+}
+
+.ds-card__body {
+  font-family: var(--card-body-font);
+  font-weight: var(--card-body-font-weight);
+  font-size: var(--card-body-font-size);
+  line-height: var(--card-body-line-height);
+  letter-spacing: var(--card-body-letter-spacing);
+}

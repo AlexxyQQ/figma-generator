@@ -1,4 +1,4 @@
-import { BADGE_LOOKS, type BadgeType, COMPONENT_TEXT } from '@dsg/core/component-looks';
+import type { BadgeType } from '@dsg/core/component-looks';
 import type { DesignContext } from '../../context';
 import { resetAutoLayout } from '../../nodes/auto-layout';
 import { bindNumber, setFill } from '../../nodes/bind';
@@ -31,7 +31,7 @@ async function applyBadge(
   variant: ComponentNode,
   props: VariantProps,
 ): Promise<void> {
-  const look = BADGE_LOOKS[pick(TYPES, props.Type, 'badge type')];
+  const look = ctx.designSystem.looks.badge[pick(TYPES, props.Type, 'badge type')];
   resetAutoLayout(variant, {
     direction: 'HORIZONTAL',
     primaryAlign: 'CENTER',
@@ -45,5 +45,9 @@ async function applyBadge(
   setFill(variant, look.fill ? colorOf(ctx, look.fill) : undefined);
   variant.strokes = [];
   const label = ensureText(variant, 'label', ctx.run, 'Badge');
-  await styleText(label, textStyleOf(ctx, COMPONENT_TEXT.badge), colorOf(ctx, look.text));
+  await styleText(
+    label,
+    textStyleOf(ctx, ctx.designSystem.looks.text.badge),
+    colorOf(ctx, look.text),
+  );
 }

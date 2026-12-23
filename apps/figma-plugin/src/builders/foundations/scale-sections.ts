@@ -4,21 +4,27 @@ import { ensureRectangle } from '../../nodes/ensure';
 import { entriesOf, need } from '../../typed';
 import { docFrame, docSwatch, docText } from './doc';
 
+const SAMPLE_TEXT = 'The quick brown fox jumps over the lazy dog';
+
 export async function buildTypography(parent: ChildrenMixin, ctx: DesignContext): Promise<void> {
   const base = 'foundations/type';
   const section = docFrame(parent, base, ctx, 'VERTICAL', 24);
   await docText(section, `${base}/title`, ctx, 'Typography', 'headingMd');
-  for (const [name, spec] of entriesOf(ctx.designSystem.typography)) {
-    const row = docFrame(section, `${base}/${name}`, ctx, 'VERTICAL', 4);
-    await docText(
-      row,
-      `${base}/${name}/sample`,
-      ctx,
-      'The quick brown fox jumps over the lazy dog',
-      name,
-    );
-    const detail = `${name} · ${spec.fontFamily} ${spec.fontWeight} · ${spec.fontSize}/${spec.lineHeight}px`;
-    await docText(row, `${base}/${name}/detail`, ctx, detail, 'caption', 'textMuted');
+  const { styles } = ctx.designSystem.typography;
+  for (const group of new Set(styles.map((style) => style.group))) {
+    const groupKey = `${base}/group/${group}`;
+    const block = docFrame(section, groupKey, ctx, 'VERTICAL', 16);
+    await docText(block, `${groupKey}/title`, ctx, group, 'label');
+    for (const { id, label, value, compact } of styles.filter((style) => style.group === group)) {
+      const rowKey = `${groupKey}/style/${id}`;
+      const row = docFrame(block, rowKey, ctx, 'VERTICAL', 4);
+      const style = need(ctx.styles.scale, id, 'text style');
+      await docText(row, `${rowKey}/sample`, ctx, SAMPLE_TEXT, style);
+      const size = `${value.fontSize}/${value.lineHeight}px`;
+      const phone = compact ? ` · phone ${compact.fontSize}/${compact.lineHeight}px` : '';
+      const detail = `${label} · ${value.fontFamily} ${value.fontWeight} · ${size}${phone}`;
+      await docText(row, `${rowKey}/detail`, ctx, detail, 'caption', 'textMuted');
+    }
   }
 }
 
@@ -26,20 +32,20 @@ export async function buildSpacing(parent: ChildrenMixin, ctx: DesignContext): P
   const base = 'foundations/spacing';
   const section = docFrame(parent, base, ctx, 'VERTICAL', 16);
   await docText(section, `${base}/title`, ctx, 'Spacing', 'headingMd');
-  for (const [name, value] of entriesOf(ctx.designSystem.spacing)) {
-    const row = docFrame(section, `${base}/${name}`, ctx, 'HORIZONTAL', 16, 'CENTER');
+  for (const { id, label, value } of ctx.designSystem.spacing.steps) {
+    const row = docFrame(section, `${base}/step/${id}`, ctx, 'HORIZONTAL', 16, 'CENTER');
     await docText(
       row,
-      `${base}/${name}/label`,
+      `${base}/step/${id}/label`,
       ctx,
-      `${name} · ${value}px`,
+      `${label} · ${value}px`,
       'caption',
       'textMuted',
     );
-    const bar = ensureRectangle(row, `${base}/${name}/bar`, ctx.run);
+    const bar = ensureRectangle(row, `${base}/step/${id}/bar`, ctx.run);
     bar.resize(Math.max(value, 1), 16);
     setFill(bar, need(ctx.tokens.color.light, 'primary', 'semantic color'));
-    bindNumber(bar, 'width', need(ctx.tokens.space, name, 'spacing'));
+    bindNumber(bar, 'width', need(ctx.tokens.spacingSteps, id, 'spacing step'));
   }
 }
 
@@ -48,9 +54,9 @@ export async function buildRadius(parent: ChildrenMixin, ctx: DesignContext): Pr
   const section = docFrame(parent, base, ctx, 'VERTICAL', 16);
   await docText(section, `${base}/title`, ctx, 'Radius', 'headingMd');
   const row = docFrame(section, `${base}/row`, ctx, 'HORIZONTAL', 24);
-  for (const [name, value] of entriesOf(ctx.designSystem.radius)) {
-    const cell = docFrame(row, `${base}/${name}`, ctx, 'VERTICAL', 8);
-    const tile = ensureRectangle(cell, `${base}/${name}/tile`, ctx.run);
+  for (const { id, label, value } of ctx.designSystem.radius.steps) {
+    const cell = docFrame(row, `${base}/step/${id}`, ctx, 'VERTICAL', 8);
+    const tile = ensureRectangle(cell, `${base}/step/${id}/tile`, ctx.run);
     tile.resize(72, 72);
     setFill(tile, need(ctx.tokens.color.light, 'surfaceSunken', 'semantic color'));
     setBorder(
@@ -58,12 +64,12 @@ export async function buildRadius(parent: ChildrenMixin, ctx: DesignContext): Pr
       need(ctx.tokens.color.light, 'borderStrong', 'semantic color'),
       ctx.tokens.borderWidth,
     );
-    bindNumber(tile, 'cornerRadius', need(ctx.tokens.radius, name, 'radius'));
+    bindNumber(tile, 'cornerRadius', need(ctx.tokens.radiusSteps, id, 'radius step'));
     await docText(
       cell,
-      `${base}/${name}/label`,
+      `${base}/step/${id}/label`,
       ctx,
-      `${name} · ${value}px`,
+      `${label} · ${value}px`,
       'caption',
       'textMuted',
     );

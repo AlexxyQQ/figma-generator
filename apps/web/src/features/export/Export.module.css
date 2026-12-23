@@ -76,3 +76,157 @@
   height: 32px;
   padding: 0 8px;
 }
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 360px;
+}
+
+.option .help {
+  font-size: 13px;
+}
+
+.browser {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.folder {
+  margin: 0 0 2px;
+  color: var(--ui-muted);
+  font-family: var(--ui-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fileItems {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.fileButton svg {
+  flex: none;
+  color: var(--ui-muted);
+}
+
+.fileButton:hover {
+  background: var(--ui-sunken);
+}
+
+.fileButton[aria-current="true"] {
+  background: var(--ui-sunken);
+  font-weight: 600;
+}
+
+.fileView {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fileHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fileName {
+  margin: 0;
+  font-family: var(--ui-mono);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  margin: 0;
+  max-height: 340px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-sunken);
+  color: var(--ui-text);
+  font-family: var(--ui-mono);
+  font-size: 12px;
+  line-height: 18px;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.code pre {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .browser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fileItems {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .fileButton {
+    width: auto;
+    border: 1px solid var(--ui-border);
+  }
+
+  .fileButton[aria-current="true"] {
+    border-color: var(--ui-accent);
+  }
+}

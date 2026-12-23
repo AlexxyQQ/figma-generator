@@ -1,11 +1,17 @@
-import { type DesignDocument, decodeDocument, encodeDocument, generate } from '@dsg/core';
+import {
+  type DesignDocument,
+  DOCUMENT_VERSION,
+  decodeDocument,
+  encodeDocument,
+  generate,
+} from '@dsg/core';
 import { PRESETS } from '@dsg/presets';
 import { describe, expect, it } from 'vitest';
 import { parseFigmaPayload, toFigmaPayload } from './index';
 
 describe.each(PRESETS)('$name from style to Figma export', (preset) => {
   const document: DesignDocument = {
-    schemaVersion: 1,
+    schemaVersion: DOCUMENT_VERSION,
     name: 'Test',
     presetId: preset.id,
     variantId: 'default',

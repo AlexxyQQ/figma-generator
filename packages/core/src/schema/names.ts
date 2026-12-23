@@ -42,6 +42,7 @@ export const SEMANTIC_ROLES = [
   'onWarningSubtle',
   'success',
   'onSuccess',
+  'successText',
   'successSubtle',
   'onSuccessSubtle',
   'info',
@@ -69,6 +70,10 @@ export const TEXT_STYLE_NAMES = [
 export const CORNER_OPTIONS = ['square', 'small', 'medium', 'large', 'pill'] as const;
 export const DENSITY_OPTIONS = ['compact', 'default', 'comfortable'] as const;
 export const SHADOW_OPTIONS = ['none', 'subtle', 'strong'] as const;
+export const LINE_HEIGHT_OPTIONS = ['tight', 'normal', 'relaxed'] as const;
+export const SPACING_BASES = [4, 5, 6, 8] as const;
+export const FONT_SLOTS = ['heading', 'body', 'mono'] as const;
+export const DEVICES = ['mobile', 'tablet', 'desktop'] as const;
 
 export type PaletteName = (typeof PALETTE_NAMES)[number];
 export type SemanticRole = (typeof SEMANTIC_ROLES)[number];
@@ -80,3 +85,7 @@ export type TextStyleName = (typeof TEXT_STYLE_NAMES)[number];
 export type CornerOption = (typeof CORNER_OPTIONS)[number];
 export type DensityOption = (typeof DENSITY_OPTIONS)[number];
 export type ShadowOption = (typeof SHADOW_OPTIONS)[number];
+export type LineHeightOption = (typeof LINE_HEIGHT_OPTIONS)[number];
+export type SpacingBase = (typeof SPACING_BASES)[number];
+export type FontSlot = (typeof FONT_SLOTS)[number];
+export type Device = (typeof DEVICES)[number];

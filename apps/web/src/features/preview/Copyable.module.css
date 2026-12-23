@@ -1,0 +1,21 @@
+.copy {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: var(--color-surface-sunken);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

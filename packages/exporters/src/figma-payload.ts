@@ -1,8 +1,8 @@
 import { type DesignSystem, designSystemSchema } from '@dsg/core';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const FORMAT_NAME = 'design-system-generator';
-const CURRENT_FORMAT_VERSION = 1;
+const CURRENT_FORMAT_VERSION = 2;
 
 export const figmaPayloadSchema = z.object({
   format: z.literal(FORMAT_NAME),
@@ -17,6 +17,8 @@ const MESSAGE_NOT_AN_EXPORT =
   'This is not a design system export. In the web app, choose "Copy for Figma" and paste the result here.';
 const MESSAGE_NEWER_VERSION =
   'This export was made by a newer version of the app. Update the Figma plugin and try again.';
+const MESSAGE_OLDER_VERSION =
+  'This export was made by an older version of the app. Export the design again from the web app and paste the new text here.';
 const MESSAGE_DAMAGED =
   'This export looks damaged or incomplete. Copy it again from the web app, and make sure all of it is pasted.';
 
@@ -42,8 +44,9 @@ export function parseFigmaPayload(text: string): ParseResult {
   }
 
   if (!isRecord(data) || data.format !== FORMAT_NAME) return fail(MESSAGE_NOT_AN_EXPORT);
-  if (typeof data.formatVersion === 'number' && data.formatVersion > CURRENT_FORMAT_VERSION) {
-    return fail(MESSAGE_NEWER_VERSION);
+  if (typeof data.formatVersion === 'number' && data.formatVersion !== CURRENT_FORMAT_VERSION) {
+    const isNewer = data.formatVersion > CURRENT_FORMAT_VERSION;
+    return fail(isNewer ? MESSAGE_NEWER_VERSION : MESSAGE_OLDER_VERSION);
   }
 
   const parsed = figmaPayloadSchema.safeParse(data);

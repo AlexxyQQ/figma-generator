@@ -1,4 +1,3 @@
-import { COMPONENT_TEXT } from '@dsg/core/component-looks';
 import type { DesignContext } from '../../context';
 import { resetAutoLayout } from '../../nodes/auto-layout';
 import { bindNumber, setBorder, setFill } from '../../nodes/bind';
@@ -33,10 +32,18 @@ export async function buildCard(parent: ChildrenMixin, ctx: DesignContext): Prom
   await card.setEffectStyleIdAsync(ctx.styles.shadow.get(cardShadow)?.id ?? '');
 
   const title = ensureText(card, 'title', ctx.run, 'Card title');
-  await styleText(title, textStyleOf(ctx, COMPONENT_TEXT.cardTitle), colorOf(ctx, 'text'));
+  await styleText(
+    title,
+    textStyleOf(ctx, ctx.designSystem.looks.text.cardTitle),
+    colorOf(ctx, 'text'),
+  );
   title.layoutSizingHorizontal = 'FILL';
   const body = ensureText(card, 'body', ctx.run, 'Supporting text that explains the card.');
-  await styleText(body, textStyleOf(ctx, COMPONENT_TEXT.cardBody), colorOf(ctx, 'textMuted'));
+  await styleText(
+    body,
+    textStyleOf(ctx, ctx.designSystem.looks.text.cardBody),
+    colorOf(ctx, 'textMuted'),
+  );
   body.textAutoResize = 'HEIGHT';
   body.layoutSizingHorizontal = 'FILL';
 

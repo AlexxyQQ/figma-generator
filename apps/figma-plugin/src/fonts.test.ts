@@ -43,7 +43,11 @@ function withFont(designSystem: DesignSystem, family: string, weight: number): D
     ...designSystem,
     typography: {
       ...designSystem.typography,
-      headingLg: { ...designSystem.typography.headingLg, fontFamily: family, fontWeight: weight },
+      styles: designSystem.typography.styles.map((style) =>
+        style.id === designSystem.typography.roles.headingLg
+          ? { ...style, value: { ...style.value, fontFamily: family, fontWeight: weight } }
+          : style,
+      ),
     },
   };
 }

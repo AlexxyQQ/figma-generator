@@ -1,9 +1,9 @@
-import type { ComponentTokens, SemanticRole, TextStyleName } from './schema';
+import type { ComponentLooks, ComponentTokens, SemanticRole } from './schema';
 
 /**
- * Which color role each part of a component uses, per state. The web preview and the Figma plugin
- * both read these tables, so what people see in the browser is what they get in Figma.
- * Plain data without imports that run code, so it is safe to bundle into the Figma sandbox.
+ * The default look of every component: which color role each part uses, per state. `generate()`
+ * merges a style's own changes on top and puts the result in `designSystem.looks`, which is the
+ * only thing the preview, the exports and Figma read.
  */
 export interface Look {
   fill?: SemanticRole;
@@ -11,16 +11,26 @@ export interface Look {
   border?: SemanticRole;
 }
 
-export type ButtonStyle = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-export type ButtonState = 'default' | 'hover' | 'disabled';
-export type InputState = 'default' | 'focus' | 'error' | 'disabled';
-export type CheckboxValue = 'off' | 'on';
-export type CheckboxState = 'default' | 'disabled';
-export type BadgeType = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
+export const BUTTON_STYLES = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
+export const BUTTON_STATES = ['default', 'hover', 'disabled'] as const;
+export const INPUT_STATES = ['default', 'focus', 'error', 'disabled'] as const;
+export const CHECKBOX_VALUES = ['off', 'on'] as const;
+export const CHECKBOX_STATES = ['default', 'disabled'] as const;
+export const BADGE_TYPES = ['neutral', 'brand', 'success', 'warning', 'danger', 'info'] as const;
+/** Parts of components that always use the same text style. Buttons use `components.buttonText`. */
+export const TEXT_PARTS = ['input', 'checkbox', 'badge', 'cardTitle', 'cardBody'] as const;
+
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+export type ButtonState = (typeof BUTTON_STATES)[number];
+export type InputState = (typeof INPUT_STATES)[number];
+export type CheckboxValue = (typeof CHECKBOX_VALUES)[number];
+export type CheckboxState = (typeof CHECKBOX_STATES)[number];
+export type BadgeType = (typeof BADGE_TYPES)[number];
+export type TextPart = (typeof TEXT_PARTS)[number];
 
 const DISABLED_FILLED: Look = { fill: 'surfaceSunken', text: 'textMuted' };
 
-export const BUTTON_LOOKS: Record<ButtonStyle, Record<ButtonState, Look>> = {
+const BUTTON: ComponentLooks['button'] = {
   primary: {
     default: { fill: 'primary', text: 'onPrimary' },
     hover: { fill: 'primaryHover', text: 'onPrimary' },
@@ -54,16 +64,12 @@ const INPUT_FILL: Record<ComponentTokens['inputStyle'], SemanticRole | undefined
   underlined: undefined,
 };
 
-const INPUT_STATES: Record<InputState, Look> = {
+const INPUT: ComponentLooks['input'] = {
   default: { text: 'text', border: 'borderStrong' },
   focus: { text: 'text', border: 'focusRing' },
   error: { text: 'text', border: 'danger' },
   disabled: { fill: 'surfaceSunken', text: 'textMuted', border: 'border' },
 };
-
-export function inputLook(style: ComponentTokens['inputStyle'], state: InputState): Look {
-  return { fill: INPUT_FILL[style], ...INPUT_STATES[state] };
-}
 
 /** Outlined inputs have a border all around. The other two only have a line at the bottom. */
 export function inputHasFullBorder(style: ComponentTokens['inputStyle']): boolean {
@@ -71,7 +77,7 @@ export function inputHasFullBorder(style: ComponentTokens['inputStyle']): boolea
 }
 
 /** `text` is the color of the check mark. */
-export const CHECKBOX_LOOKS: Record<CheckboxValue, Record<CheckboxState, Look>> = {
+const CHECKBOX: ComponentLooks['checkbox'] = {
   off: {
     default: { fill: 'surface', text: 'onPrimary', border: 'borderStrong' },
     disabled: { fill: 'surfaceSunken', text: 'textMuted', border: 'border' },
@@ -82,7 +88,7 @@ export const CHECKBOX_LOOKS: Record<CheckboxValue, Record<CheckboxState, Look>> 
   },
 };
 
-export const BADGE_LOOKS: Record<BadgeType, Look> = {
+const BADGE: ComponentLooks['badge'] = {
   neutral: { fill: 'surfaceSunken', text: 'text' },
   brand: { fill: 'primarySubtle', text: 'onPrimarySubtle' },
   success: { fill: 'successSubtle', text: 'onSuccessSubtle' },
@@ -91,11 +97,18 @@ export const BADGE_LOOKS: Record<BadgeType, Look> = {
   info: { fill: 'infoSubtle', text: 'onInfoSubtle' },
 };
 
-/** Text styles that are the same in every design. Buttons choose theirs with `buttonText`. */
-export const COMPONENT_TEXT = {
+const TEXT: ComponentLooks['text'] = {
   input: 'bodyMd',
   checkbox: 'bodyMd',
   badge: 'caption',
   cardTitle: 'headingSm',
   cardBody: 'bodySm',
-} as const satisfies Record<string, TextStyleName>;
+};
+
+export function defaultLooks(inputStyle: ComponentTokens['inputStyle']): ComponentLooks {
+  const fill = INPUT_FILL[inputStyle];
+  const input = Object.fromEntries(
+    INPUT_STATES.map((state) => [state, { fill, ...INPUT[state] }]),
+  ) as ComponentLooks['input'];
+  return { button: BUTTON, input, checkbox: CHECKBOX, badge: BADGE, text: TEXT };
+}

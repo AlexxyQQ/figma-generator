@@ -1,16 +1,15 @@
 import type { DesignSystem } from '@dsg/core';
+import { Badge, Button, Card, Checkbox, Input } from '@dsg/ui';
 import styles from './ExampleApp.module.css';
-import { PreviewBadge, PreviewButton, PreviewCard, PreviewCheckbox, PreviewInput } from './parts';
 import text from './text.module.css';
 
 const MEMBERS = [
-  { name: 'Maya Okafor', email: 'maya@northwind.example', role: 'Owner', kind: 'brand' },
-  { name: 'Jun Park', email: 'jun@northwind.example', role: 'Admin', kind: 'info' },
-  { name: 'Lena Fischer', email: 'lena@northwind.example', role: 'Invited', kind: 'warning' },
+  { name: 'Maya Okafor', email: 'maya@northwind.example', role: 'Owner', tone: 'brand' },
+  { name: 'Jun Park', email: 'jun@northwind.example', role: 'Admin', tone: 'info' },
+  { name: 'Lena Fischer', email: 'lena@northwind.example', role: 'Invited', tone: 'warning' },
 ] as const;
 
 export function ExampleApp({ designSystem }: { designSystem: DesignSystem }) {
-  const { inputStyle } = designSystem.components;
   return (
     <div className={styles.app}>
       <header className={styles.nav}>
@@ -31,28 +30,23 @@ export function ExampleApp({ designSystem }: { designSystem: DesignSystem }) {
           <p className={`${text.bodyMd} ${styles.muted}`}>Manage who can see this workspace.</p>
         </div>
         <div className={styles.notice} role="note">
-          <PreviewBadge kind="info">Note</PreviewBadge>
+          <Badge tone="info">Note</Badge>
           <span className={text.bodySm}>Changes apply to everyone right away.</span>
         </div>
         <div className={styles.columns}>
-          <PreviewCard>
+          <Card>
             <form className={styles.form} onSubmit={(event) => event.preventDefault()}>
               <h3 className={`${text.headingSm} ${styles.title}`}>Workspace</h3>
-              <PreviewInput inputStyle={inputStyle} id="ex-name" label="Name" value="Northwind" />
-              <PreviewInput
-                inputStyle={inputStyle}
-                id="ex-email"
-                label="Billing email"
-                hint="Receipts are sent here"
-              />
-              <PreviewCheckbox label="Send a weekly summary" checked />
+              <Input label="Name" defaultValue="Northwind" />
+              <Input label="Billing email" hint="Receipts are sent here" placeholder="Type here" />
+              <Checkbox label="Send a weekly summary" defaultChecked />
               <div className={styles.actions}>
-                <PreviewButton>Save changes</PreviewButton>
-                <PreviewButton kind="ghost">Cancel</PreviewButton>
+                <Button>Save changes</Button>
+                <Button variant="ghost">Cancel</Button>
               </div>
             </form>
-          </PreviewCard>
-          <PreviewCard>
+          </Card>
+          <Card>
             <h3 className={`${text.headingSm} ${styles.title}`}>Members</h3>
             <ul className={styles.members}>
               {MEMBERS.map((member) => (
@@ -61,12 +55,12 @@ export function ExampleApp({ designSystem }: { designSystem: DesignSystem }) {
                     <span className={text.label}>{member.name}</span>
                     <span className={`${text.caption} ${styles.muted}`}>{member.email}</span>
                   </span>
-                  <PreviewBadge kind={member.kind}>{member.role}</PreviewBadge>
+                  <Badge tone={member.tone}>{member.role}</Badge>
                 </li>
               ))}
             </ul>
-            <PreviewButton kind="outline">Invite member</PreviewButton>
-          </PreviewCard>
+            <Button variant="outline">Invite member</Button>
+          </Card>
         </div>
       </main>
     </div>

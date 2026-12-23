@@ -1,0 +1,20 @@
+{
+  "name": "@dsg/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "exports:html": "node exports/html.mjs",
+    "exports:react": "node exports/react.mjs",
+    "exports:flutter": "node exports/flutter.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.19.0",
+    "fflate": "^0.8.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

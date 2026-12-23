@@ -1,4 +1,5 @@
 import { resolveColor, type SemanticRole } from '@dsg/core';
+import { radiusFor, spacingFor } from '@dsg/core/tokens';
 import { describe, expect, it } from 'vitest';
 import { hexToRgb } from './color';
 import type { FakeVariable } from './testing/fake-variables';
@@ -90,8 +91,8 @@ describe('layout variables', () => {
     const fake = await run();
     const layout = byKey(fake.collections, 'layout');
     const value = (key: string) => byKey(fake.variableList, key).valuesByMode[layout.defaultModeId];
-    expect(value('layout:space/md')).toBe(designSystem.spacing.md);
-    expect(value('layout:radius/md')).toBe(designSystem.radius.md);
+    expect(value('layout:space/md')).toBe(spacingFor(designSystem, 'md'));
+    expect(value('layout:radius/md')).toBe(radiusFor(designSystem, 'md'));
     expect(value('layout:button-height')).toBe(designSystem.components.buttonHeight);
     expect(value('layout:input-height')).toBe(designSystem.components.inputHeight);
     expect(value('layout:border-width')).toBe(designSystem.components.borderWidth);

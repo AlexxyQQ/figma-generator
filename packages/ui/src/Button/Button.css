@@ -1,0 +1,98 @@
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-height);
+  padding: 0 var(--button-padding-x);
+  border: var(--button-border-width) solid var(--ds-button-border);
+  border-radius: var(--button-radius);
+  background: var(--ds-button-fill);
+  color: var(--ds-button-text);
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-size: var(--button-font-size);
+  line-height: var(--button-line-height);
+  letter-spacing: var(--button-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ds-button:focus-visible,
+.ds-button[data-state="focus"] {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ds-button:disabled {
+  border-color: var(--ds-button-disabled-border);
+  background: var(--ds-button-disabled-fill);
+  color: var(--ds-button-disabled-text);
+  cursor: not-allowed;
+}
+
+.ds-button:hover:not(:disabled),
+.ds-button[data-state="hover"]:not(:disabled) {
+  border-color: var(--ds-button-hover-border);
+  background: var(--ds-button-hover-fill);
+  color: var(--ds-button-hover-text);
+}
+
+.ds-button--primary {
+  --ds-button-fill: var(--button-primary-fill);
+  --ds-button-text: var(--button-primary-text);
+  --ds-button-border: var(--button-primary-border);
+  --ds-button-hover-fill: var(--button-primary-hover-fill);
+  --ds-button-hover-text: var(--button-primary-hover-text);
+  --ds-button-hover-border: var(--button-primary-hover-border);
+  --ds-button-disabled-fill: var(--button-primary-disabled-fill);
+  --ds-button-disabled-text: var(--button-primary-disabled-text);
+  --ds-button-disabled-border: var(--button-primary-disabled-border);
+}
+
+.ds-button--secondary {
+  --ds-button-fill: var(--button-secondary-fill);
+  --ds-button-text: var(--button-secondary-text);
+  --ds-button-border: var(--button-secondary-border);
+  --ds-button-hover-fill: var(--button-secondary-hover-fill);
+  --ds-button-hover-text: var(--button-secondary-hover-text);
+  --ds-button-hover-border: var(--button-secondary-hover-border);
+  --ds-button-disabled-fill: var(--button-secondary-disabled-fill);
+  --ds-button-disabled-text: var(--button-secondary-disabled-text);
+  --ds-button-disabled-border: var(--button-secondary-disabled-border);
+}
+
+.ds-button--outline {
+  --ds-button-fill: var(--button-outline-fill);
+  --ds-button-text: var(--button-outline-text);
+  --ds-button-border: var(--button-outline-border);
+  --ds-button-hover-fill: var(--button-outline-hover-fill);
+  --ds-button-hover-text: var(--button-outline-hover-text);
+  --ds-button-hover-border: var(--button-outline-hover-border);
+  --ds-button-disabled-fill: var(--button-outline-disabled-fill);
+  --ds-button-disabled-text: var(--button-outline-disabled-text);
+  --ds-button-disabled-border: var(--button-outline-disabled-border);
+}
+
+.ds-button--ghost {
+  --ds-button-fill: var(--button-ghost-fill);
+  --ds-button-text: var(--button-ghost-text);
+  --ds-button-border: var(--button-ghost-border);
+  --ds-button-hover-fill: var(--button-ghost-hover-fill);
+  --ds-button-hover-text: var(--button-ghost-hover-text);
+  --ds-button-hover-border: var(--button-ghost-hover-border);
+  --ds-button-disabled-fill: var(--button-ghost-disabled-fill);
+  --ds-button-disabled-text: var(--button-ghost-disabled-text);
+  --ds-button-disabled-border: var(--button-ghost-disabled-border);
+}
+
+.ds-button--danger {
+  --ds-button-fill: var(--button-danger-fill);
+  --ds-button-text: var(--button-danger-text);
+  --ds-button-border: var(--button-danger-border);
+  --ds-button-hover-fill: var(--button-danger-hover-fill);
+  --ds-button-hover-text: var(--button-danger-hover-text);
+  --ds-button-hover-border: var(--button-danger-hover-border);
+  --ds-button-disabled-fill: var(--button-danger-disabled-fill);
+  --ds-button-disabled-text: var(--button-danger-disabled-text);
+  --ds-button-disabled-border: var(--button-danger-disabled-border);
+}

@@ -1,7 +1,7 @@
 import { DEFAULT_FONTS, FakeFonts } from './fake-fonts';
 import { FakeNode, type FakeWorld } from './fake-node';
+import { FakeStyle, GRID_FIELDS, type StyleType } from './fake-styles';
 import { FakeVariable, FakeVariableCollection } from './fake-variables';
-import { PluginDataStore } from './plugin-data';
 
 export interface FakeFigmaOptions {
   /** Modes per collection. Figma's Starter plan allows 1. */
@@ -9,33 +9,6 @@ export interface FakeFigmaOptions {
   /** Pages per file. Figma's Starter plan limits this. */
   pageLimit?: number;
   fonts?: FontName[];
-}
-
-class FakeStyle extends PluginDataStore {
-  removed = false;
-  constructor(
-    readonly id: string,
-    readonly type: 'TEXT' | 'EFFECT',
-    private readonly fonts: FakeFonts,
-  ) {
-    super();
-  }
-  name = '';
-  fontSize = 12;
-  remove(): void {
-    this.removed = true;
-  }
-  lineHeight: unknown = { unit: 'AUTO' };
-  letterSpacing: unknown = { unit: 'PIXELS', value: 0 };
-  effects: unknown[] = [];
-  private font: FontName = { family: 'Inter', style: 'Regular' };
-  get fontName(): FontName {
-    return this.font;
-  }
-  set fontName(value: FontName) {
-    this.fonts.requireLoaded(value, 'set the font of a text style');
-    this.font = value;
-  }
 }
 
 /** The part of the `figma` global the plugin uses, with Figma's limits that matter to us. */
@@ -64,6 +37,7 @@ export class FakeFigma {
         !!this.collections.find((c) => c.id === id)?.modes.some((m) => m.modeId === modeId),
       textStyle: (id) => this.styles.find((s) => s.id === id && s.type === 'TEXT'),
       effectStyleExists: (id) => this.styles.some((s) => s.id === id && s.type === 'EFFECT'),
+      gridStyleExists: (id) => this.styles.some((s) => s.id === id && s.type === 'GRID'),
     };
     this.root = new FakeNode('DOCUMENT', this.world);
     this.currentPage = this.makePage('Page 1');
@@ -118,12 +92,14 @@ export class FakeFigma {
 
   createTextStyle = () => this.makeStyle('TEXT');
   createEffectStyle = () => this.makeStyle('EFFECT');
+  createGridStyle = () => this.makeStyle('GRID');
   getLocalTextStylesAsync = async () => this.styles.filter((s) => s.type === 'TEXT' && !s.removed);
   getLocalEffectStylesAsync = async () =>
     this.styles.filter((s) => s.type === 'EFFECT' && !s.removed);
+  getLocalGridStylesAsync = async () => this.styles.filter((s) => s.type === 'GRID' && !s.removed);
 
-  private makeStyle(type: 'TEXT' | 'EFFECT'): FakeStyle {
-    const style = new FakeStyle(this.world.nextId(`S`), type, this.fonts);
+  private makeStyle(type: StyleType): FakeStyle {
+    const style = new FakeStyle(this.world.nextId('S'), type, this.world);
     this.styles.push(style);
     return style;
   }
@@ -161,6 +137,24 @@ export class FakeFigma {
       type: 'VARIABLE_ALIAS' as const,
       id: variable.id,
     }),
+    setBoundVariableForLayoutGrid: (
+      grid: { boundVariables?: object },
+      field: string,
+      variable: FakeVariable | null,
+    ) => {
+      if (!GRID_FIELDS.has(field)) throw new Error(`"${field}" cannot be bound on a layout grid`);
+      if (variable && variable.resolvedType !== 'FLOAT') {
+        throw new Error('A layout grid field needs a FLOAT variable');
+      }
+      const { [field]: _removed, ...others } = (grid.boundVariables ?? {}) as Record<
+        string,
+        unknown
+      >;
+      const bound = variable
+        ? { ...others, [field]: { type: 'VARIABLE_ALIAS', id: variable.id } }
+        : others;
+      return { ...grid, boundVariables: bound };
+    },
     setBoundVariableForPaint: (paint: object, field: string, variable: FakeVariable | null) => ({
       ...paint,
       boundVariables: variable ? { [field]: { type: 'VARIABLE_ALIAS', id: variable.id } } : {},

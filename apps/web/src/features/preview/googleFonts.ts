@@ -42,7 +42,7 @@ function fontStylesheetUrl(family: string, weights: readonly number[]): string |
 function fontRequests(designSystems: readonly DesignSystem[]): Map<string, number[]> {
   const requests = new Map<string, Set<number>>();
   for (const designSystem of designSystems) {
-    for (const style of Object.values(designSystem.typography)) {
+    for (const { value: style } of designSystem.typography.styles) {
       const weights = requests.get(style.fontFamily) ?? new Set<number>();
       weights.add(style.fontWeight);
       requests.set(style.fontFamily, weights);

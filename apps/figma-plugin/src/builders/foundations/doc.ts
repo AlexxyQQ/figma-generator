@@ -22,20 +22,23 @@ export function docFrame(
   return frame;
 }
 
-/** Text is rewritten on every run: it is documentation, not something the user edits. */
+/**
+ * Text is rewritten on every run: it is documentation, not something the user edits.
+ * `style` is a role such as "headingMd", or a text style that is already in hand.
+ */
 export async function docText(
   parent: ChildrenMixin,
   key: string,
   ctx: DesignContext,
   text: string,
-  styleName: string,
+  style: string | TextStyle,
   colorRole = 'text',
   mode: ThemeMode = 'light',
 ): Promise<TextNode> {
   const node = ensureText(parent, key, ctx.run);
   await styleText(
     node,
-    need(ctx.styles.text, styleName, 'text style'),
+    typeof style === 'string' ? need(ctx.styles.text, style, 'text style') : style,
     need(ctx.tokens.color[mode], colorRole, 'semantic color'),
   );
   if (node.characters !== text) node.characters = text;

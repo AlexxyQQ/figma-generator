@@ -1,56 +1,68 @@
-import type { CornerOption, DensityOption, DesignDocument, Preset, ShadowOption } from '@dsg/core';
+import type { Changes, DesignDocument, DesignSystem, Preset } from '@dsg/core';
 import { RotateCcw } from 'lucide-react';
-import {
-  type ChangeKey,
-  type ChangeValues,
-  currentValue,
-  withChange,
-  withoutChanges,
-} from '../../state/changes';
+import { type ComponentType, useState } from 'react';
+import { type SetChange, withChange, withoutChanges, withoutKeys } from '../../state/changes';
 import { Button } from '../../ui/Button';
-import { Segmented } from '../../ui/Segmented';
-import { Select } from '../../ui/Select';
-import { BrandColorControl } from './BrandColorControl';
-import { ControlRow } from './ControlRow';
+import { Disclosure } from '../../ui/Disclosure';
 import styles from './ControlsPanel.module.css';
-import { FontControl } from './FontControl';
-import { styleDefaults } from './styleDefaults';
+import { ResetLink } from './ResetLink';
+import { ColorSection } from './sections/ColorSection';
+import { EffectsSection } from './sections/EffectsSection';
+import { LayoutSection } from './sections/LayoutSection';
+import { ShapeSection } from './sections/ShapeSection';
+import { SpacingSection } from './sections/SpacingSection';
+import { TypographySection } from './sections/TypographySection';
+import type { SectionProps } from './sections/types';
 
 interface ControlsPanelProps {
   document: DesignDocument;
   preset: Preset;
+  designSystem: DesignSystem;
   onEdit: (change: (document: DesignDocument) => DesignDocument, mergeKey?: string) => void;
 }
 
-const CORNERS: readonly { value: CornerOption | 'style'; label: string }[] = [
-  { value: 'style', label: 'Style default' },
-  { value: 'square', label: 'Square' },
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-  { value: 'pill', label: 'Pill' },
-];
-const DENSITIES: readonly { value: DensityOption; label: string }[] = [
-  { value: 'compact', label: 'Compact' },
-  { value: 'default', label: 'Default' },
-  { value: 'comfortable', label: 'Roomy' },
-];
-const SHADOWS: readonly { value: ShadowOption | 'style'; label: string }[] = [
-  { value: 'style', label: 'Style' },
-  { value: 'none', label: 'None' },
-  { value: 'subtle', label: 'Subtle' },
-  { value: 'strong', label: 'Strong' },
+interface SectionInfo {
+  id: string;
+  title: string;
+  /** The settings this section owns, so it can say it was edited and reset them. */
+  keys: readonly (keyof Changes)[];
+  Content: ComponentType<SectionProps>;
+}
+
+const SECTIONS: readonly SectionInfo[] = [
+  { id: 'color', title: 'Color', keys: ['colors'], Content: ColorSection },
+  {
+    id: 'typography',
+    title: 'Typography',
+    keys: ['headingFont', 'bodyFont', 'monoFont', 'typography'],
+    Content: TypographySection,
+  },
+  { id: 'spacing', title: 'Spacing', keys: ['spacing', 'density'], Content: SpacingSection },
+  { id: 'layout', title: 'Layout', keys: ['layout'], Content: LayoutSection },
+  { id: 'shape', title: 'Shape', keys: ['corners', 'radius'], Content: ShapeSection },
+  { id: 'effects', title: 'Effects', keys: ['shadows'], Content: EffectsSection },
 ];
 
-export function ControlsPanel({ document, preset, onEdit }: ControlsPanelProps) {
+export function ControlsPanel({ document, preset, designSystem, onEdit }: ControlsPanelProps) {
   const { changes } = document;
-  const defaults = styleDefaults(preset, document.variantId);
+  // Only in memory: a reload starts with Color open again.
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['color']));
 
-  const set = <K extends ChangeKey>(key: K, value: ChangeValues[K] | undefined, merge?: string) =>
-    onEdit((doc) => withChange(doc, key, value), merge);
-  const has = (key: ChangeKey) => currentValue(changes, key) !== undefined;
-  const reset = (key: ChangeKey) => () => set(key, undefined);
-  const anyChange = Object.keys(changes).length > 0;
+  const set: SetChange = (path, value, mergeKey) =>
+    onEdit((doc) => withChange(doc, path, value), mergeKey);
+  const sectionProps: SectionProps = {
+    document,
+    changes,
+    preset,
+    designSystem,
+    set,
+  };
+  const toggle = (id: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   return (
     <div className={styles.panel}>
@@ -59,61 +71,36 @@ export function ControlsPanel({ document, preset, onEdit }: ControlsPanelProps) 
         <Button
           variant="quiet"
           icon={<RotateCcw size={14} aria-hidden="true" />}
-          disabled={!anyChange}
+          disabled={Object.keys(changes).length === 0}
           onClick={() => onEdit(withoutChanges)}
         >
           Reset all
         </Button>
       </div>
-      <ControlRow title="Brand color" changed={has('brand')} onReset={reset('brand')}>
-        <BrandColorControl
-          value={changes.colors?.brand ?? defaults.brand}
-          onChange={(hex) => set('brand', hex, 'brand')}
-        />
-        {preset.colorMethod === 'materialTones' && (
-          <p className={styles.hint}>
-            This style mixes its own tones from your color, so the exact color may not appear.
-          </p>
-        )}
-      </ControlRow>
-      <ControlRow title="Heading font" changed={has('headingFont')} onReset={reset('headingFont')}>
-        <FontControl
-          label="Heading font"
-          value={changes.headingFont ?? defaults.headingFont}
-          onChange={(font) => set('headingFont', font)}
-        />
-      </ControlRow>
-      <ControlRow title="Body font" changed={has('bodyFont')} onReset={reset('bodyFont')}>
-        <FontControl
-          label="Body font"
-          value={changes.bodyFont ?? defaults.bodyFont}
-          onChange={(font) => set('bodyFont', font)}
-        />
-      </ControlRow>
-      <ControlRow title="Corners" changed={has('corners')} onReset={reset('corners')}>
-        <Select
-          label="Corners"
-          options={CORNERS}
-          value={changes.corners ?? 'style'}
-          onChange={(value) => set('corners', value === 'style' ? undefined : value)}
-        />
-      </ControlRow>
-      <ControlRow title="Density" changed={has('density')} onReset={reset('density')}>
-        <Segmented
-          legend="Density"
-          options={DENSITIES}
-          value={changes.density ?? defaults.density}
-          onChange={(value) => set('density', value === defaults.density ? undefined : value)}
-        />
-      </ControlRow>
-      <ControlRow title="Shadows" changed={has('shadows')} onReset={reset('shadows')}>
-        <Segmented
-          legend="Shadows"
-          options={SHADOWS}
-          value={changes.shadows ?? 'style'}
-          onChange={(value) => set('shadows', value === 'style' ? undefined : value)}
-        />
-      </ControlRow>
+      <div className={styles.sections}>
+        {SECTIONS.map(({ id, title, keys, Content }) => {
+          const edited = keys.some((key) => changes[key] !== undefined);
+          return (
+            <Disclosure
+              key={id}
+              title={title}
+              summary={edited ? 'Edited' : undefined}
+              open={open.has(id)}
+              onToggle={() => toggle(id)}
+              actions={
+                edited && (
+                  <ResetLink
+                    label={`Reset ${title.toLowerCase()} section`}
+                    onClick={() => onEdit((doc) => withoutKeys(doc, keys))}
+                  />
+                )
+              }
+            >
+              <Content {...sectionProps} />
+            </Disclosure>
+          );
+        })}
+      </div>
     </div>
   );
 }

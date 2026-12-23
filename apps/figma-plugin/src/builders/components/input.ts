@@ -1,9 +1,4 @@
-import {
-  COMPONENT_TEXT,
-  type InputState,
-  inputHasFullBorder,
-  inputLook,
-} from '@dsg/core/component-looks';
+import { type InputState, inputHasFullBorder } from '@dsg/core/component-looks';
 import type { DesignContext } from '../../context';
 import { type Side, setBorder, setFill } from '../../nodes/bind';
 import { ensureText } from '../../nodes/ensure';
@@ -39,7 +34,7 @@ async function applyInput(
 ): Promise<void> {
   const { inputStyle, inputHeight, inputRadius } = ctx.designSystem.components;
   const state = pick(STATES, props.State, 'input state');
-  const look = inputLook(inputStyle, state);
+  const look = ctx.designSystem.looks.input[state];
   applyControlFrame(variant, ctx, {
     width: INPUT_WIDTH,
     height: { pixels: inputHeight, variable: ctx.tokens.inputHeight },
@@ -54,7 +49,12 @@ async function applyInput(
     inputHasFullBorder(inputStyle) ? ALL_SIDES : BOTTOM_ONLY,
   );
   const value = ensureText(variant, 'value', ctx.run, 'Placeholder');
-  // The default state shows a placeholder, which is quieter than typed text.
-  const textColor = state === 'default' ? 'textMuted' : look.text;
-  await styleText(value, textStyleOf(ctx, COMPONENT_TEXT.input), colorOf(ctx, textColor));
+  // The default state shows a placeholder, which is quieter than typed text. A style that gives the
+  // input its own text color, for example on a tinted fill, keeps it.
+  const textColor = state === 'default' && look.text === 'text' ? 'textMuted' : look.text;
+  await styleText(
+    value,
+    textStyleOf(ctx, ctx.designSystem.looks.text.input),
+    colorOf(ctx, textColor),
+  );
 }

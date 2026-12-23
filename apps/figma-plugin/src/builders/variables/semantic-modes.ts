@@ -1,24 +1,11 @@
 import type { ThemeMode } from '@dsg/core';
 import type { ModeTarget } from '../../context';
 import { addNote, type Run } from '../../report';
-import { ensureCollection, type VariableIndex } from './variable-index';
+import { ensureCollection, ensureMode, type VariableIndex } from './variable-index';
 
 export interface SemanticModes {
   modes: Record<ThemeMode, ModeTarget>;
   singleMode: boolean;
-}
-
-/** Adds the Dark mode, or returns undefined when the plan allows only one mode (Figma throws then). */
-function addDarkMode(collection: VariableCollection): string | undefined {
-  try {
-    return collection.addMode('Dark');
-  } catch {
-    return undefined;
-  }
-}
-
-function modeIdNamed(collection: VariableCollection, name: string): string | undefined {
-  return collection.modes.find((mode) => mode.name === name)?.modeId;
 }
 
 /**
@@ -27,11 +14,11 @@ function modeIdNamed(collection: VariableCollection, name: string): string | und
  */
 export function ensureSemanticModes(index: VariableIndex, run: Run): SemanticModes {
   const main = ensureCollection(index, run, 'semantic', 'Semantic', 'Light');
-  const lightId = modeIdNamed(main, 'Light') ?? main.defaultModeId;
+  const lightId = main.modes.find((mode) => mode.name === 'Light')?.modeId ?? main.defaultModeId;
   const existingDark = index.collections.get('semantic-dark');
 
   if (!existingDark) {
-    const darkId = modeIdNamed(main, 'Dark') ?? addDarkMode(main);
+    const darkId = ensureMode(main, 'Dark');
     if (darkId) {
       return {
         modes: {

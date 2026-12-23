@@ -7,6 +7,7 @@ import { PluginDataStore } from './plugin-data';
 
 export interface FakeVariableLike {
   id: string;
+  resolvedType: string;
   variableCollectionId: string;
   valuesByMode: Record<string, unknown>;
 }
@@ -19,6 +20,7 @@ export interface FakeWorld {
   collectionHasMode(collectionId: string, modeId: string): boolean;
   textStyle(id: string): { fontName: FontName; fontSize: number } | undefined;
   effectStyleExists(id: string): boolean;
+  gridStyleExists(id: string): boolean;
 }
 
 const BINDABLE_FIELDS = new Set([
@@ -62,6 +64,7 @@ export class FakeNode extends PluginDataStore {
   layoutMode = 'NONE';
   explicitModes = new Map<string, string>();
   effectStyleId = '';
+  gridStyleId = '';
   textStyleId = '';
   fontName: FontName = { family: 'Inter', style: 'Regular' };
   fontSize = 12;
@@ -178,6 +181,13 @@ export class FakeNode extends PluginDataStore {
     if (styleId !== '' && !this.world.effectStyleExists(styleId))
       throw new Error(`Unknown effect style ${styleId}`);
     this.effectStyleId = styleId;
+  }
+
+  async setGridStyleIdAsync(styleId: string): Promise<void> {
+    if (this.type !== 'FRAME') throw new Error('Only frames can have a grid style');
+    if (styleId !== '' && !this.world.gridStyleExists(styleId))
+      throw new Error(`Unknown grid style ${styleId}`);
+    this.gridStyleId = styleId;
   }
 
   addComponentProperty(name: string, type: string, defaultValue: string | boolean): string {

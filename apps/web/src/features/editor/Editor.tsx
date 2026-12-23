@@ -10,6 +10,7 @@ import { ExportDialog } from '../export/ExportDialog';
 import { ShareDialog } from '../export/ShareDialog';
 import { useGoogleFonts } from '../preview/googleFonts';
 import { type ModeChoice, PreviewPanel, type PreviewTab } from '../preview/PreviewPanel';
+import { useSiteTheme } from '../site-theme/useSiteTheme';
 import { ContrastBar } from './ContrastBar';
 import { ControlsPanel } from './ControlsPanel';
 import styles from './Editor.module.css';
@@ -42,6 +43,7 @@ export function Editor({ session, document }: { session: SessionApi; document: D
   const [dialog, setDialog] = useState<Dialog>(null);
   const design = useDesign(document);
   useGoogleFonts(useMemo(() => (design ? [design.designSystem] : []), [design]));
+  const siteTheme = useSiteTheme(design, document);
   useUndoShortcuts(undo, redo);
   useEffect(() => {
     window.document.title = `${document.name} · Design system generator`;
@@ -66,6 +68,8 @@ export function Editor({ session, document }: { session: SessionApi; document: D
         name={document.name}
         canUndo={canUndo}
         canRedo={canRedo}
+        siteTheme={siteTheme.choice}
+        onSiteTheme={siteTheme.choose}
         onBack={close}
         onRename={(name) => edit((doc) => ({ ...doc, name }), 'name')}
         onUndo={undo}
@@ -78,7 +82,12 @@ export function Editor({ session, document }: { session: SessionApi; document: D
       </div>
       <div className={styles.body} data-pane={pane}>
         <aside className={styles.controls} aria-label="Customize">
-          <ControlsPanel document={document} preset={preset} onEdit={edit} />
+          <ControlsPanel
+            document={document}
+            preset={preset}
+            designSystem={designSystem}
+            onEdit={edit}
+          />
         </aside>
         <main className={styles.main}>
           <div className={styles.toolbar}>

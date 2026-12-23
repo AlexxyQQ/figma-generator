@@ -1,9 +1,4 @@
-import {
-  CHECKBOX_LOOKS,
-  type CheckboxState,
-  type CheckboxValue,
-  COMPONENT_TEXT,
-} from '@dsg/core/component-looks';
+import type { CheckboxState, CheckboxValue } from '@dsg/core/component-looks';
 import type { DesignContext } from '../../context';
 import { resetAutoLayout } from '../../nodes/auto-layout';
 import { bindNumber, setBorder, setFill, setStroke } from '../../nodes/bind';
@@ -36,7 +31,7 @@ async function applyCheckbox(
 ): Promise<void> {
   const value = pick(VALUES, props.Value, 'checkbox value');
   const state = pick(STATES, props.State, 'checkbox state');
-  const look = CHECKBOX_LOOKS[value][state];
+  const look = ctx.designSystem.looks.checkbox[value][state];
   resetAutoLayout(variant, { direction: 'HORIZONTAL', counterAlign: 'CENTER' });
   variant.fills = [];
   bindNumber(variant, 'itemSpacing', spaceOf(ctx, 'sm'));
@@ -61,5 +56,9 @@ async function applyCheckbox(
 
   const label = ensureText(variant, 'label', ctx.run, 'Checkbox label');
   const labelColor = state === 'disabled' ? 'textMuted' : 'text';
-  await styleText(label, textStyleOf(ctx, COMPONENT_TEXT.checkbox), colorOf(ctx, labelColor));
+  await styleText(
+    label,
+    textStyleOf(ctx, ctx.designSystem.looks.text.checkbox),
+    colorOf(ctx, labelColor),
+  );
 }

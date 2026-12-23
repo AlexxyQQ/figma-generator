@@ -13,7 +13,11 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "e2e": "pnpm --filter @dsg/e2e e2e",
+    "exports:html": "pnpm --filter @dsg/e2e exports:html",
+    "exports:react": "pnpm --filter @dsg/e2e exports:react",
+    "exports:flutter": "pnpm --filter @dsg/e2e exports:flutter"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12"

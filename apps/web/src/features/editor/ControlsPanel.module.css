@@ -1,7 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   padding: 16px;
 }
 
@@ -17,9 +17,7 @@
   font-weight: 600;
 }
 
-.hint {
-  margin-top: 6px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--ui-muted);
+.sections {
+  display: flex;
+  flex-direction: column;
 }
